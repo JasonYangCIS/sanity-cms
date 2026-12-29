@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import { Button } from "@jasonyangcis/core-ui";
 import { cn } from "@/utils/cn";
@@ -14,26 +15,26 @@ export function WreckageOverlay({
   discoveries: number;
   onReboot: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className={styles.sf__wreckage}>
-      <div className={styles["sf__wreckage-glitch"]}>SIGIL // SHATTERED</div>
-      <div className={styles["sf__wreckage-h"]}>The lattice could not hold.</div>
+      <div className={styles["sf__wreckage-glitch"]}>{t.sigil.shattered}</div>
+      <div className={styles["sf__wreckage-h"]}>{t.sigil.couldNotHold}</div>
       <p className={styles["sf__wreckage-p"]}>
-        You drove resonance past containment. The artifact has dispersed across the{" "}
-        {hueObj.name.toLowerCase()} band.
+        {t.sigil.dispersed(hueObj.name.toLowerCase())}
         <br />
-        Reconstitute it from the seed — every forge requires a witness.
+        {t.sigil.reconstituteHint}
       </p>
       <div className={cn(styles["sf__wreckage-meta"], styles.tMono)}>
-        <span>◉ EVENT</span>
-        <span>{String(discoveries).padStart(4, "0")} / DETONATIONS LOGGED</span>
-        <span>⌁ {hueObj.name} BAND</span>
+        <span>{t.sigil.event}</span>
+        <span>{String(discoveries).padStart(4, "0")} / {t.sigil.logged}</span>
+        <span>{t.sigil.band(hueObj.name)}</span>
       </div>
       <Button type="button" size="lg" onClick={onReboot}>
-        ↻ Reconstitute the sigil
+        {t.sigil.reconstitute}
       </Button>
       <div className={cn(styles["sf__wreckage-hint"], styles.tMono)}>
-        [ keep dragging next time, pilot ]
+        {t.sigil.keepDragging}
       </div>
     </div>
   );

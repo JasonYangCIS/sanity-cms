@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import * as React from "react";
 import styles from "./SigilForge.module.scss";
@@ -23,19 +24,17 @@ import { useSigilForge } from "./useSigilForge";
 
 export type { SigilForgeProps } from "./SigilForge.types";
 
-const DEFAULTS = {
-  eyebrow: "⌁ § Sigil Forge / interactive artifact",
-  heading: "Drag to commune.",
-  headingAccent: "commune",
-  body: "A live xenotechnical sigil — drawn from the same lattice as every artifact in the catalogue.\nDrag to rotate. Scroll to lean closer. Cycle the frequency.",
-} as const;
-
 export default function SigilForge({
-  eyebrow = DEFAULTS.eyebrow,
-  heading = DEFAULTS.heading,
-  headingAccent = DEFAULTS.headingAccent,
-  body = DEFAULTS.body,
+  eyebrow: eyebrowProp,
+  heading: headingProp,
+  headingAccent: headingAccentProp,
+  body: bodyProp,
 }: SigilForgeProps) {
+  const { t } = useI18n();
+  const eyebrow = eyebrowProp ?? t.sigil.eyebrow;
+  const heading = headingProp ?? t.sigil.heading;
+  const headingAccent = headingAccentProp ?? t.sigil.headingAccent;
+  const body = bodyProp ?? t.sigil.body;
   const s = useSigilForge();
 
   const polyData = React.useMemo(() => getPolyhedron(s.geometry), [s.geometry]);

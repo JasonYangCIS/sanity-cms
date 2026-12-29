@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import {
   Dialog,
   DialogContent,
@@ -18,12 +19,13 @@ export default function CartDrawer() {
   const { cart } = useCart();
   const { open, setOpen } = useCartDrawer();
   const count = cart?.totalQuantity ?? 0;
+  const { t, intl } = useI18n();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
-          aria-label={`Open cart, ${count} items`}
+          aria-label={t.nav.cartLabel(count)}
           data-has-items={count > 0 ? "true" : "false"}
           className={styles.trigger}
         >
@@ -36,18 +38,18 @@ export default function CartDrawer() {
         <div className={styles.header}>
           <div className={`t-eyebrow flex items-center gap-2 ${styles.headerEyebrow}`}>
             <CartIcon />
-            CART MANIFEST
+            {t.cart.manifest}
           </div>
-          <DialogTitle className={`t-display ${styles.title}`}>Your artifacts</DialogTitle>
+          <DialogTitle className={`t-display ${styles.title}`}>{t.cart.drawerTitle}</DialogTitle>
           <DialogDescription className="sr-only">
-            Review the items in your cart before checking out.
+            {t.cart.drawerDescription}
           </DialogDescription>
         </div>
 
         {!cart || cart.lines.length === 0 ? (
           <div className={`flex flex-col items-center gap-4 py-12 ${styles.empty}`}>
             <span className={styles.emptyGlyph}>◈</span>
-            <p className={`t-mono ${styles.emptyText}`}>No artifacts acquired</p>
+            <p className={`t-mono ${styles.emptyText}`}>{t.cart.drawerEmpty}</p>
           </div>
         ) : (
           <div className={`flex flex-col ${styles.body}`}>
@@ -59,11 +61,12 @@ export default function CartDrawer() {
             <div className={`flex flex-col gap-4 ${styles.footer}`}>
               <DiscountCodeInput />
               <div className={`flex justify-between items-baseline ${styles.subtotalRow}`}>
-                <span className="t-eyebrow">Subtotal</span>
+                <span className="t-eyebrow">{t.cart.subtotal}</span>
                 <span className={`t-display ${styles.subtotalAmount}`}>
                   {formatMoney(
                     cart.cost.subtotalAmount.amount,
                     cart.cost.subtotalAmount.currencyCode,
+                    intl,
                   )}
                 </span>
               </div>

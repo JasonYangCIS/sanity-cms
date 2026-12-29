@@ -29,6 +29,9 @@ function cleanFilter(value: string | null | undefined): string | null {
 
 export function slugifyTag(value: string): string {
   return value
+    // Accented letters keep their base letter: "énergie" becomes "energie".
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
     .toLocaleLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")

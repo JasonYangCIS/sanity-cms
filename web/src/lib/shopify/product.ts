@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { shopifyLanguage } from "./language";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./storefront-client";
@@ -27,12 +29,12 @@ function normalizeProduct(p: RawProduct | null): Product | null {
   };
 }
 
-export async function getProductByHandle(handle: string): Promise<Product | null> {
+export async function getProductByHandle(handle: string, locale: Locale = DEFAULT_LOCALE): Promise<Product | null> {
   "use cache";
   shopifyCache(`product:${handle}`, "products");
   const { data } = await shopifyFetch<{ product: RawProduct | null }>({
     query: GET_PRODUCT_BY_HANDLE,
-    variables: { handle },
+    variables: { handle, language: shopifyLanguage(locale) },
   });
   return normalizeProduct(data.product);
 }
@@ -43,13 +45,16 @@ export async function getProductByHandle(handle: string): Promise<Product | null
  * one failure never sinks the rest. Shared by the `/api/products` handler and
  * the server-side SSR prefetch so both produce byte-identical results.
  */
-export async function resolveProductsByHandles(handles: string[]): Promise<SelectedProductResult[]> {
+export async function resolveProductsByHandles(
+  handles: string[],
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<SelectedProductResult[]> {
   const ordered = handles
     .map((h) => h.trim())
     .filter(Boolean)
     .slice(0, SELECTED_PRODUCTS_MAX_HANDLES);
   const unique = [...new Set(ordered)];
-  const settled = await Promise.allSettled(unique.map((h) => getProductByHandle(h)));
+  const settled = await Promise.allSettled(unique.map((h) => getProductByHandle(h, locale)));
   const resolved = new Map(
     unique.map((h, i) => {
       const s = settled[i];
@@ -84,7 +89,9 @@ export async function resolveProductGrid(opts: {
   limit?: number | string | null;
   sort?: string | null;
   filters?: string[] | null;
+  locale?: Locale;
 }): Promise<ProductGridResult> {
+  const locale = opts.locale ?? DEFAULT_LOCALE;
   const limit = Math.min(PRODUCT_GRID_MAX_LIMIT, Number(opts.limit ?? 12));
   const filters = opts.filters?.map((f) => JSON.parse(f) as Record<string, unknown>);
   const sortOption = opts.sort ? PRODUCT_SORT_OPTIONS.find((o) => o.id === opts.sort) : undefined;
@@ -93,6 +100,7 @@ export async function resolveProductGrid(opts: {
       sortKey: sortOption?.sortKey,
       reverse: sortOption?.reverse,
       filters,
+      locale,
     });
     return { products: collection?.products ?? [], facets: collection?.facets ?? [] };
   }
@@ -100,6 +108,7 @@ export async function resolveProductGrid(opts: {
   // so a facet selection with no collection selected can't be applied.
   return listProducts({
     first: limit,
+    locale,
     query: opts.query ?? undefined,
     // The root `products` field uses `ProductSortKeys`, which spells "created at" differently.
     sortKey: sortOption?.sortKey === "CREATED" ? "CREATED_AT" : sortOption?.sortKey,
@@ -112,15 +121,16 @@ export async function listProducts(opts: {
   query?: string;
   sortKey?: string;
   reverse?: boolean;
+  locale?: Locale;
 } = {}): Promise<ProductGridResult> {
   "use cache";
   shopifyCache("products");
-  const { first = 24, query, sortKey, reverse } = opts;
+  const { first = 24, query, sortKey, reverse, locale = DEFAULT_LOCALE } = opts;
   const { data } = await shopifyFetch<{
     products: { edges: { node: RawProduct }[] };
   }>({
     query: LIST_PRODUCTS,
-    variables: { first, query, sortKey, reverse },
+    variables: { first, query, sortKey, reverse, language: shopifyLanguage(locale) },
   });
   return {
     products: data.products.edges.map((e) => normalizeProduct(e.node)!).filter(Boolean),
@@ -142,7 +152,7 @@ export async function listProductHandles(first = 250): Promise<string[]> {
 export async function getCollection(
   handle: string,
   first = 24,
-  opts: { sortKey?: string; reverse?: boolean; filters?: Record<string, unknown>[] } = {},
+  opts: { sortKey?: string; reverse?: boolean; filters?: Record<string, unknown>[]; locale?: Locale } = {},
 ) {
   "use cache";
   shopifyCache(`collection:${handle}`, "products");
@@ -154,7 +164,14 @@ export async function getCollection(
       | null;
   }>({
     query: GET_COLLECTION,
-    variables: { handle, first, sortKey: opts.sortKey, reverse: opts.reverse, filters: opts.filters },
+    variables: {
+      handle,
+      first,
+      sortKey: opts.sortKey,
+      reverse: opts.reverse,
+      filters: opts.filters,
+      language: shopifyLanguage(opts.locale ?? DEFAULT_LOCALE),
+    },
   });
   if (!data.collection) return null;
   return {

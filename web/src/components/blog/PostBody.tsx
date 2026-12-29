@@ -1,5 +1,6 @@
+import { localePath, type Locale } from "@/i18n/config";
 import { BlogCallout, BlogCta, BlogRichText, BlogTable } from "@jasonyangcis/core-ui";
-import { PortableText } from "next-sanity";
+import { PortableText, type PortableTextComponents } from "next-sanity";
 import type { BlogBody, BlogTextBlock } from "@/lib/blog/portable-text";
 
 type Segment = BlogTextBlock[] | Exclude<BlogBody[number], { _type: "block" }>;
@@ -18,14 +19,19 @@ function segment(body: BlogBody): Segment[] {
   return segments;
 }
 
-export default function PostBody({ body }: { body: BlogBody }) {
+export default function PostBody({ body, locale }: { body: BlogBody; locale: Locale }) {
+  const components: PortableTextComponents = {
+    marks: {
+      link: ({ children, value }) => <a href={localePath(locale, value?.href ?? "#")}>{children}</a>,
+    },
+  };
   return (
     <div>
       {segment(body).map((part) => {
         if (Array.isArray(part)) {
           return (
             <BlogRichText key={part[0]._key}>
-              <PortableText value={part} />
+              <PortableText value={part} components={components} />
             </BlogRichText>
           );
         }
@@ -40,7 +46,7 @@ export default function PostBody({ body }: { body: BlogBody }) {
                 heading={part.heading}
                 body={part.body}
                 actionLabel={part.actionLabel}
-                actionHref={part.actionHref}
+                actionHref={part.actionHref && localePath(locale, part.actionHref)}
                 variant={part.variant === "emphasis" ? "emphasis" : "default"}
               />
             );

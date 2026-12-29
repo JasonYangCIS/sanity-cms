@@ -1,3 +1,4 @@
+import { toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -17,12 +18,15 @@ const ActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("remove"), lineId: z.string().min(1) }),
 ]);
 
-export async function GET() {
+const requestLocale = (req: Request) => toLocale(new URL(req.url).searchParams.get("locale"));
+
+export async function GET(req: Request) {
+  const locale = requestLocale(req);
   const jar = await cookies();
   const cartId = jar.get(COOKIE_NAMES.cartId)?.value;
   if (!cartId) return NextResponse.json({ cart: null });
   try {
-    const cart = await getCart(cartId);
+    const cart = await getCart(cartId, locale);
     if (!cart) {
       // Definitive miss — Shopify confirmed the cart no longer exists.
       jar.delete(COOKIE_NAMES.cartId);
@@ -44,6 +48,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
+  const locale = requestLocale(req);
   const jar = await cookies();
   let cartId = jar.get(COOKIE_NAMES.cartId)?.value;
 
@@ -66,7 +71,7 @@ export async function POST(req: Request) {
   }
 
   if (!cartId) {
-    const created = await createCart();
+    const created = await createCart(locale);
     if (!created.cart) {
       return NextResponse.json(
         { error: "Could not create cart", userErrors: created.userErrors },
@@ -80,11 +85,11 @@ export async function POST(req: Request) {
   const data = parsed.data;
   let result;
   if (data.action === "add") {
-    result = await addCartLines(cartId, [{ merchandiseId: data.variantId, quantity: data.quantity }]);
+    result = await addCartLines(cartId, [{ merchandiseId: data.variantId, quantity: data.quantity }], locale);
   } else if (data.action === "update") {
-    result = await updateCartLines(cartId, [{ id: data.lineId, quantity: data.quantity }]);
+    result = await updateCartLines(cartId, [{ id: data.lineId, quantity: data.quantity }], locale);
   } else {
-    result = await removeCartLines(cartId, [data.lineId]);
+    result = await removeCartLines(cartId, [data.lineId], locale);
   }
   return NextResponse.json(result);
 }

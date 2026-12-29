@@ -1,3 +1,4 @@
+import { toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -20,6 +21,10 @@ export async function POST(req: Request) {
   const jar = await cookies();
   const cartId = jar.get(COOKIE_NAMES.cartId)?.value;
   if (!cartId) return NextResponse.json({ error: "No cart" }, { status: 400 });
-  const result = await updateDiscountCodes(cartId, parsed.data.discountCodes);
+  const result = await updateDiscountCodes(
+    cartId,
+    parsed.data.discountCodes,
+    toLocale(new URL(req.url).searchParams.get("locale")),
+  );
   return NextResponse.json(result);
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useState } from "react";
 import Image from "next/image";
 import VariantPicker from "@/components/shopify/VariantPicker/VariantPicker";
@@ -17,6 +18,7 @@ export interface ProductDetailProps {
 export default function ProductDetail({ product }: ProductDetailProps) {
   const [variant, setVariant] = useState<ProductVariant | null>(product.variants[0] ?? null);
   const img = variant?.image ?? product.featuredImage;
+  const { t } = useI18n();
 
   return (
     <article className="grid gap-12 md:grid-cols-2">
@@ -56,7 +58,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
       <div className="flex flex-col gap-6">
         <div className="t-eyebrow flex items-center gap-3">
           <span aria-hidden="true" className={styles.eyebrowRule} />
-          SPECIMEN DETAIL
+          {t.product.detail}
         </div>
 
         <h1 className={`t-display ${styles.title}`}>{product.title}</h1>
@@ -81,7 +83,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <AddToCartButton
               variantId={variant.id}
               availableForSale={variant.availableForSale}
-              label="Acquire artifact"
               className="flex-1"
             />
             <WishlistButton handle={product.handle} />

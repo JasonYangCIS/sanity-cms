@@ -1,4 +1,7 @@
-import Link from "next/link";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
+import { getDictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import { Suspense } from "react";
 import CartDrawer from "@/components/shopify/CartDrawer/CartDrawer";
 import AccountMenu from "@/components/layout/AccountMenu/AccountMenu";
@@ -6,27 +9,26 @@ import MobileMenu from "@/components/layout/MobileMenu/MobileMenu";
 import WishlistLink from "@/components/layout/WishlistLink/WishlistLink";
 import styles from "./Header.module.scss";
 
-const TICKER_ITEMS = [
-  { accent: "⌁ LIVE", text: "Free interstellar shipping on orders over $150" },
-  { accent: "◈", text: "All boards rated for zero-gravity terrain" },
-  { accent: "◈", text: "New drop: Void Serpent series available now" },
-  { accent: "◈", text: "Secure Shopify checkout" },
-];
-
-const NAV_LINKS = [
-  { href: "/collections/all", label: "Catalogue", num: "01" },
-  { href: "/blog", label: "Blog", num: "02" },
-  { href: "/design-system", label: "Design Codex", num: "03" },
-  { href: "/account", label: "Account", num: "04" },
-];
-
-export default function Header() {
+export default function Header({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
+  const ticker = [
+    { accent: t.ticker.live, text: t.ticker.shipping },
+    { accent: "◈", text: t.ticker.terrain },
+    { accent: "◈", text: t.ticker.drop },
+    { accent: "◈", text: t.ticker.checkout },
+  ];
+  const navLinks = [
+    { href: "/collections/all", label: t.nav.catalogue, num: "01" },
+    { href: "/blog", label: t.nav.blog, num: "02" },
+    { href: "/design-system", label: t.nav.designCodex, num: "03" },
+    { href: "/account", label: t.nav.account, num: "04" },
+  ];
   return (
     <header className={`sticky top-0 z-40 w-full ${styles.header}`}>
       {/* Nav bar */}
       <div className={`mx-auto grid max-w-7xl items-center px-4 md:px-14 ${styles.navGrid}`}>
         {/* Brand */}
-        <Link href="/" aria-label="Builder Shop home" className={`flex items-center gap-3 no-underline ${styles.brandLink}`}>
+        <LocaleLink href="/" aria-label={t.nav.brandHome} className={`flex items-center gap-3 no-underline ${styles.brandLink}`}>
           <CrystalIcon />
           <div className="flex flex-col">
             <span className={`t-display ${styles.brandTitle}`}>BUILDER SHOP</span>
@@ -34,19 +36,22 @@ export default function Header() {
               ∇ POWERED BY XENOSPHERE
             </span>
           </div>
-        </Link>
+        </LocaleLink>
 
         {/* Desktop primary nav */}
-        <nav aria-label="Primary" className="hidden justify-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className={styles.navLink}>
+        <nav aria-label={t.nav.primary} className="hidden justify-center gap-1 md:flex">
+          {navLinks.map((link) => (
+            <LocaleLink key={link.href} href={link.href} className={styles.navLink}>
               <span className={styles.navLinkNum}>{link.num}</span>
               <span>{link.label}</span>
-            </Link>
+            </LocaleLink>
           ))}
         </nav>
 
         <div className="flex items-center justify-end gap-1 justify-self-end">
+          <Suspense fallback={null}>
+            <LanguageSwitcher />
+          </Suspense>
           <AccountMenu />
           <WishlistLink />
           <CartDrawer />
@@ -60,7 +65,7 @@ export default function Header() {
       {/* Ticker — desktop only */}
       <div className={`hidden md:block ${styles.ticker}`} aria-hidden="true">
         <div className={styles.tickerTrack}>
-          {[...TICKER_ITEMS, ...TICKER_ITEMS].map(({ accent, text }, i) => (
+          {[...ticker, ...ticker].map(({ accent, text }, i) => (
             <span key={i} className={styles.tickerItem}>
               <span className={styles.tickerAccent}>{accent}</span>
               <span>{text}</span>

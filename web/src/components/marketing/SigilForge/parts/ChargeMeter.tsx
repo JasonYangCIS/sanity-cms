@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import { cn } from "@/utils/cn";
 import styles from "../SigilForge.module.scss";
@@ -14,6 +15,7 @@ export function ChargeMeter({
   phase: Phase;
   hueObj: Hue;
 }) {
+  const { t } = useI18n();
   const fillBg =
     phase === "critical"
       ? "linear-gradient(90deg, #ff5a7a, #ffb86b)"
@@ -28,7 +30,7 @@ export function ChargeMeter({
   return (
     <div className={styles.sf__charge}>
       <div className={cn(styles["sf__charge-lbl"], styles.tMono)}>
-        <span>⌁ RESONANCE CHARGE</span>
+        <span>{t.sigil.charge}</span>
         <span>{(charge * 100).toFixed(0)}%</span>
       </div>
       <div className={styles["sf__charge-bar"]}>

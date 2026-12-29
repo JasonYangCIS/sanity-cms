@@ -1,5 +1,7 @@
+"use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import Image from "next/image";
-import Link from "next/link";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import PriceDisplay from "@/components/shopify/PriceDisplay/PriceDisplay";
 import InventoryBadge from "@/components/shopify/InventoryBadge/InventoryBadge";
 import type { ProductCardProps } from "./ProductCard.types";
@@ -8,9 +10,10 @@ import styles from "./ProductCard.module.scss";
 export default function ProductCard({ product }: ProductCardProps) {
   const img = product.featuredImage;
   const firstVariant = product.variants[0];
+  const { t } = useI18n();
 
   return (
-    <Link href={`/products/${product.handle}`} className={`group ${styles.card}`}>
+    <LocaleLink href={`/products/${product.handle}`} className={`group ${styles.card}`}>
       <span className="corner-tl" aria-hidden="true" />
       <span className="corner-br" aria-hidden="true" />
 
@@ -37,7 +40,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       <div className={`flex flex-col gap-2 p-4 ${styles.info}`}>
         <div className={`t-mono ${styles.kicker}`}>
-          {product.productType || "ARTIFACT"}
+          {product.productType || t.product.kicker}
         </div>
 
         <h3 className={`line-clamp-2 t-display ${styles.title}`}>{product.title}</h3>
@@ -53,7 +56,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           />
         </div>
       </div>
-    </Link>
+    </LocaleLink>
   );
 }
 

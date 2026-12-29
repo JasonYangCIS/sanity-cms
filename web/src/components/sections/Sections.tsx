@@ -1,4 +1,5 @@
-import { toHTML } from "@portabletext/to-html";
+import { localePath, type Locale } from "@/i18n/config";
+import { escapeHTML, toHTML, uriLooksSafe } from "@portabletext/to-html";
 import CompareCards from "@/components/shopify/CompareCards/CompareCards";
 import HeroCentered from "@/components/marketing/HeroCentered/HeroCentered";
 import HeroSplit from "@/components/marketing/HeroSplit/HeroSplit";
@@ -14,7 +15,19 @@ import SwrFallback from "./SwrFallback";
 
 type Section = NonNullable<NonNullable<PAGE_QUERY_RESULT>["sections"]>[number];
 
-async function renderSection(section: Section) {
+/** Rich text from Sanity, with site links kept in the visitor's language. */
+function toLocalizedHtml(blocks: Parameters<typeof toHTML>[0], locale: Locale) {
+  return toHTML(blocks, {
+    components: {
+      marks: {
+        link: ({ children, value }) =>
+          `<a href="${escapeHTML(localePath(locale, uriLooksSafe(value?.href ?? "") ? value.href : "#"))}">${children}</a>`,
+      },
+    },
+  });
+}
+
+async function renderSection(section: Section, locale: Locale) {
   switch (section._type) {
     case "heroSection": {
       const props = {
@@ -22,7 +35,7 @@ async function renderSection(section: Section) {
         heading: section.heading ?? "",
         body: section.body,
         ctaLabel: section.ctaLabel,
-        ctaHref: section.ctaHref,
+        ctaHref: section.ctaHref && localePath(locale, section.ctaHref),
       };
       return section.imageUrl ? (
         <HeroSplit
@@ -46,7 +59,7 @@ async function renderSection(section: Section) {
       );
     case "richTextSection":
       return section.body ? (
-        <div className="prose-page" dangerouslySetInnerHTML={{ __html: toHTML(section.body) }} />
+        <div className="prose-page" dangerouslySetInnerHTML={{ __html: toLocalizedHtml(section.body, locale) }} />
       ) : null;
     case "productGridSection": {
       const options = {
@@ -57,17 +70,17 @@ async function renderSection(section: Section) {
         enableControls: section.enableControls,
       };
       // Prefetch so the products are in the server HTML.
-      const data = await resolveProductGrid(options);
+      const data = await resolveProductGrid({ ...options, locale });
       return (
-        <SwrFallback fallback={{ [productGridKey(options)]: data }}>
+        <SwrFallback fallback={{ [productGridKey({ ...options, locale })]: data }}>
           <ProductGridClient {...options} />
         </SwrFallback>
       );
     }
     case "selectedProductsSection": {
       const handles = section.handles ?? [];
-      const key = selectedProductsKey(handles);
-      const results = await resolveProductsByHandles(handles);
+      const key = selectedProductsKey(handles, locale);
+      const results = await resolveProductsByHandles(handles, locale);
       return (
         <SwrFallback fallback={key ? { [key]: { results } } : {}}>
           <ProductGridSelectedClient
@@ -85,7 +98,7 @@ async function renderSection(section: Section) {
             productHandle: item.productHandle ?? null,
             image: item.imageUrl ? `${item.imageUrl}?w=800&fit=max&auto=format` : "",
             imageAlt: item.imageAlt ?? null,
-            sidebarContent: item.sidebarContent ? toHTML(item.sidebarContent) : null,
+            sidebarContent: item.sidebarContent ? toLocalizedHtml(item.sidebarContent, locale) : null,
           }))}
         />
       );
@@ -95,7 +108,7 @@ async function renderSection(section: Section) {
           heading={section.heading}
           items={(section.items ?? []).map((item) => ({
             question: item.question ?? "",
-            answerHtml: item.answer ? toHTML(item.answer) : null,
+            answerHtml: item.answer ? toLocalizedHtml(item.answer, locale) : null,
           }))}
         />
       );
@@ -104,10 +117,10 @@ async function renderSection(section: Section) {
   }
 }
 
-export default async function Sections({ sections }: { sections: Section[] }) {
+export default async function Sections({ sections, locale }: { sections: Section[]; locale: Locale }) {
   const rendered = await Promise.all(
     sections.map(async (section) => (
-      <div key={section._key}>{await renderSection(section)}</div>
+      <div key={section._key}>{await renderSection(section, locale)}</div>
     )),
   );
   return <div className="flex flex-col gap-12">{rendered}</div>;

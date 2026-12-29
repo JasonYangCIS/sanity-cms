@@ -1,8 +1,11 @@
-import Link from "next/link";
+import { getDictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import styles from "./Footer.module.scss";
 
-export default async function Footer() {
+export default async function Footer({ locale }: { locale: Locale }) {
   "use cache";
+  const t = getDictionary(locale);
   return (
     <footer className={`relative z-10 mt-20 w-full ${styles.footer}`}>
       <div aria-hidden="true" className={styles.dividerGlow} />
@@ -13,7 +16,7 @@ export default async function Footer() {
           <div className="flex flex-col gap-3">
             <span className={`t-display ${styles.brandTitle}`}>BUILDER SHOP</span>
             <p className={styles.brandText}>
-              Headless storefront powered by<br />
+              {t.footer.poweredBy}<br />
               <span className={styles.brandAccent}>Sanity</span> +{" "}
               <span className={styles.brandAccent}>Shopify</span>
             </p>
@@ -21,25 +24,25 @@ export default async function Footer() {
 
           {/* Nav */}
           <div className="flex flex-col gap-2">
-            <span className={`t-eyebrow ${styles.eyebrow}`}>Navigate</span>
+            <span className={`t-eyebrow ${styles.eyebrow}`}>{t.footer.navigate}</span>
             {[
-              { href: "/collections/all", label: "Catalogue" },
-              { href: "/blog",            label: "Blog" },
-              { href: "/account",         label: "Account" },
-              { href: "/cart",            label: "Cart" },
+              { href: "/collections/all", label: t.nav.catalogue },
+              { href: "/blog",            label: t.nav.blog },
+              { href: "/account",         label: t.nav.account },
+              { href: "/cart",            label: t.nav.cart },
             ].map((link) => (
-              <Link key={link.href} href={link.href} className={styles.navLink}>
+              <LocaleLink key={link.href} href={link.href} className={styles.navLink}>
                 {link.label}
-              </Link>
+              </LocaleLink>
             ))}
           </div>
 
           {/* System status */}
           <div className="flex flex-col gap-3">
-            <span className="t-eyebrow">System status</span>
+            <span className="t-eyebrow">{t.footer.status}</span>
             <div className="flex items-center gap-2">
               <span aria-hidden="true" className={styles.statusDot} />
-              <span className={styles.statusLabel}>ALL SYSTEMS OPERATIONAL</span>
+              <span className={styles.statusLabel}>{t.footer.operational}</span>
             </div>
           </div>
         </div>

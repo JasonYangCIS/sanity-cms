@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import useSWR from "swr";
 import type { Cart } from "@/lib/shopify/types";
 
@@ -10,7 +11,8 @@ const fetcher = async (url: string): Promise<Cart | null> => {
 };
 
 export function useCart() {
-  const { data, error, isLoading, mutate } = useSWR<Cart | null>("/api/cart", fetcher, {
+  const { locale } = useI18n();
+  const { data, error, isLoading, mutate } = useSWR<Cart | null>(`/api/cart?locale=${locale}`, fetcher, {
     revalidateOnFocus: false,
   });
   return { cart: data ?? null, error, isLoading, mutate };

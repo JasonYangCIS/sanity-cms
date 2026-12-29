@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import ProductCard from "@/components/shopify/ProductCard/ProductCard";
@@ -24,6 +25,7 @@ export default function ProductGridClient({
   heading,
   enableControls,
 }: ProductGridProps) {
+  const { t, locale } = useI18n();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   // Empty until the shopper picks a sort, so the first-paint SWR key matches
@@ -43,6 +45,7 @@ export default function ProductGridClient({
   const supportsSearch = !collectionHandle;
 
   const key = productGridKey({
+    locale,
     collectionHandle,
     query,
     limit,
@@ -112,11 +115,11 @@ export default function ProductGridClient({
       )}
 
       {isLoading && (
-        <p className={`t-mono ${styles.scanText}`}>Scanning sector...</p>
+        <p className={`t-mono ${styles.scanText}`}>{t.common.scanning}</p>
       )}
 
       {data && data.products.length === 0 && !isLoading && (
-        <p className={`t-mono ${styles.scanText}`}>⌁ No artifacts found</p>
+        <p className={`t-mono ${styles.scanText}`}>{t.grid.none}</p>
       )}
 
       {data && data.products.length > 0 && (

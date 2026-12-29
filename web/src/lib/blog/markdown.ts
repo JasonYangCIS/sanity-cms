@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, localePath, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import { blockText, type BlogBody, type BlogTextBlock } from "@/lib/blog/portable-text";
 import type { BlogPost } from "@/types/blog.types";
 
@@ -60,8 +62,13 @@ function bodyMarkdown(body: BlogBody, origin: string): string {
 
 const isoDate = (value: string | null) => (value ? new Date(value).toISOString().slice(0, 10) : null);
 
-export function createBlogMarkdown(post: BlogPost, body: BlogBody, origin: string): string {
-  const url = post.canonicalUrl ?? `${origin}/blog/${post.slug}`;
+export function createBlogMarkdown(
+  post: BlogPost,
+  body: BlogBody,
+  origin: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const url = post.canonicalUrl ?? `${origin}${localePath(locale, `/blog/${post.slug}`)}`;
   const frontmatter = [
     "---",
     `title: ${JSON.stringify(post.title)}`,
@@ -82,7 +89,7 @@ export function createBlogMarkdown(post: BlogPost, body: BlogBody, origin: strin
     post.excerpt,
     post.featuredImage && `![${post.featuredImage.alt ?? post.title}](${post.featuredImage.url})`,
     bodyMarkdown(body, origin),
-    sources.length ? ["## Sources", ...sources].join("\n") : null,
+    sources.length ? [`## ${getDictionary(locale).blog.sources}`, ...sources].join("\n") : null,
     cta?.heading &&
       [
         `## ${cta.heading}`,

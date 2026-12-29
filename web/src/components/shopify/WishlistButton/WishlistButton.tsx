@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Heart } from "lucide-react";
 import { Button } from "@jasonyangcis/core-ui";
 import { useWishlist } from "@/lib/wishlist/useWishlist";
@@ -7,6 +8,7 @@ import type { WishlistButtonProps } from "./WishlistButton.types";
 export default function WishlistButton({ handle, className }: WishlistButtonProps) {
   const { isSaved, toggle, atCapacity } = useWishlist();
   const saved = isSaved(handle);
+  const { t } = useI18n();
   const disabled = !saved && atCapacity;
 
   function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
@@ -24,12 +26,12 @@ export default function WishlistButton({ handle, className }: WishlistButtonProp
       aria-pressed={saved}
       aria-label={
         disabled
-          ? "Wishlist is full — remove an item to add more"
+          ? t.product.wishlistFull
           : saved
-            ? "Remove from wishlist"
-            : "Add to wishlist"
+            ? t.product.wishlistRemove
+            : t.product.wishlistAdd
       }
-      title={disabled ? "Wishlist is full — remove an item to add more" : undefined}
+      title={disabled ? t.product.wishlistFull : undefined}
       onClick={handleClick}
       className={className}
     >

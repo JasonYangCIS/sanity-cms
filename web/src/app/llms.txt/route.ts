@@ -6,7 +6,7 @@ function markdownText(value: string): string {
 
 export async function GET(request: Request) {
   const origin = process.env.APP_ORIGIN ?? new URL(request.url).origin;
-  const posts = await listIndexablePosts();
+  const posts = await listIndexablePosts("en");
   const lines = [
     "# Builder Shop",
     "",

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import * as React from "react";
 import { cn } from "@/utils/cn";
@@ -38,6 +39,7 @@ export function ForgeHeader({
   }, [heading, headingAccent]);
 
   const c = { color: hueObj.glow };
+  const { t } = useI18n();
   return (
     <div className={styles.sf__head}>
       <div>
@@ -53,10 +55,10 @@ export function ForgeHeader({
         </p>
       </div>
       <div className={cn(styles.sf__readout, styles.tMono)}>
-        <ReadoutRow label="FREQ" value={freqHz} style={c} />
-        <ReadoutRow label="HUE" value={hueObj.name} style={c} />
-        <ReadoutRow label="GEOM" value={geomReadout} style={c} />
-        <ReadoutRow label="STATE" value={autoSpin ? "ORBITING" : "STILL"} style={c} />
+        <ReadoutRow label={t.sigil.readoutFreq} value={freqHz} style={c} />
+        <ReadoutRow label={t.sigil.readoutHue} value={hueObj.name} style={c} />
+        <ReadoutRow label={t.sigil.readoutGeom} value={geomReadout} style={c} />
+        <ReadoutRow label={t.sigil.readoutState} value={autoSpin ? t.sigil.orbiting : t.sigil.still} style={c} />
       </div>
     </div>
   );

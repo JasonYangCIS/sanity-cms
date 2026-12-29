@@ -1,8 +1,9 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import Image from "next/image";
-import Link from "next/link";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
@@ -32,10 +33,11 @@ export default function CompareCardsClient({ items }: CompareCardsClientProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selected = selectedIndex !== null ? items[selectedIndex] : null;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const { t, locale } = useI18n();
 
   const { data, isLoading } = useSWR(
     selected?.productHandle
-      ? `/api/products?handle=${encodeURIComponent(selected.productHandle)}`
+      ? `/api/products?handle=${encodeURIComponent(selected.productHandle)}&locale=${locale}`
       : null,
     fetcher,
   );
@@ -105,14 +107,14 @@ export default function CompareCardsClient({ items }: CompareCardsClientProps) {
                   {sidebarHeading}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                  More details about {sidebarHeading}
+                  {t.product.moreDetails(sidebarHeading)}
                 </DialogDescription>
 
                 {selected.productHandle && (
                   <div className={styles.productSummary}>
-                    {isLoading && <p className={`t-mono ${styles.placeholder}`}>Loading...</p>}
+                    {isLoading && <p className={`t-mono ${styles.placeholder}`}>{t.common.loading}</p>}
                     {!isLoading && !product && (
-                      <p className={`t-mono ${styles.placeholder}`}>Product not found</p>
+                      <p className={`t-mono ${styles.placeholder}`}>{t.product.notFound}</p>
                     )}
                   </div>
                 )}
@@ -156,6 +158,7 @@ function ProductDialogBody({
 }) {
   const [variant, setVariant] = useState<ProductVariant | null>(product.variants[0] ?? null);
   const images = useMemo(() => buildGalleryImages(product), [product]);
+  const { t } = useI18n();
   const swiperRef = useRef<SwiperInstance | null>(null);
   const skipNextScroll = useRef(true);
   const [navState, setNavState] = useState({ isBeginning: true, isEnd: images.length <= 1 });
@@ -203,7 +206,7 @@ function ProductDialogBody({
               <>
                 <button
                   type="button"
-                  aria-label="Previous image"
+                  aria-label={t.product.previousImage}
                   className={`${styles.navButton} ${styles.navButtonPrev}`}
                   disabled={navState.isBeginning}
                   onClick={() => swiperRef.current?.slidePrev()}
@@ -212,7 +215,7 @@ function ProductDialogBody({
                 </button>
                 <button
                   type="button"
-                  aria-label="Next image"
+                  aria-label={t.product.nextImage}
                   className={`${styles.navButton} ${styles.navButtonNext}`}
                   disabled={navState.isEnd}
                   onClick={() => swiperRef.current?.slideNext()}
@@ -231,7 +234,7 @@ function ProductDialogBody({
 
       <div className={styles.infoColumn}>
         <DialogTitle className={`t-display ${styles.sidebarTitle}`}>{product.title}</DialogTitle>
-        <DialogDescription className="sr-only">More details about {product.title}</DialogDescription>
+        <DialogDescription className="sr-only">{t.product.moreDetails(product.title)}</DialogDescription>
 
         <div className="flex items-center gap-3">
           <PriceDisplay
@@ -245,9 +248,9 @@ function ProductDialogBody({
         </div>
         <VariantPicker product={product} onSelect={setVariant} />
         {variant && <AddToCartButton variantId={variant.id} availableForSale={variant.availableForSale} />}
-        <Link href={`/products/${product.handle}`} className={`t-mono ${styles.viewProductLink}`}>
-          View product
-        </Link>
+        <LocaleLink href={`/products/${product.handle}`} className={`t-mono ${styles.viewProductLink}`}>
+          {t.product.viewProduct}
+        </LocaleLink>
 
         {sidebarContent && (
           <BlogRichText html={sidebarContent} className={styles.sidebarContent} />

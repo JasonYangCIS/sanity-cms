@@ -1,6 +1,7 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import useSWR from "swr";
-import Link from "next/link";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import styles from "./AccountMenu.module.scss";
 
 interface MeResponse {
@@ -15,13 +16,14 @@ const fetcher = async (url: string): Promise<MeResponse> => {
 };
 
 export default function AccountMenu() {
+  const { t } = useI18n();
   const { data } = useSWR<MeResponse>("/api/customer", fetcher, { revalidateOnFocus: false });
 
   if (!data?.authenticated) {
     return (
       // A plain link: prefetching this route would start a Shopify sign-in.
       // eslint-disable-next-line @next/next/no-html-link-for-pages
-      <a href="/api/auth/login" className={styles.iconBtn} aria-label="Log in">
+      <a href="/api/auth/login" className={styles.iconBtn} aria-label={t.nav.login}>
         <UserIcon />
       </a>
     );
@@ -30,16 +32,16 @@ export default function AccountMenu() {
   const name =
     data.customer?.firstName ??
     data.customer?.emailAddress?.emailAddress ??
-    "Account";
+    t.nav.account;
 
   return (
     <div className="flex items-center gap-2">
-      <Link href="/account" className={styles.nameLink}>
+      <LocaleLink href="/account" className={styles.nameLink}>
         {name}
-      </Link>
+      </LocaleLink>
       <form action="/api/auth/logout" method="post">
         <button type="submit" className={styles.exitBtn}>
-          [ Exit ]
+          {t.nav.exit}
         </button>
       </form>
     </div>

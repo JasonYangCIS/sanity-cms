@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { shopifyLanguage } from "./language";
 import "server-only";
 import { shopifyFetch } from "./storefront-client";
 import {
@@ -31,19 +33,19 @@ function normalize(cart: RawCart | null): Cart | null {
   return { ...cart, lines: cart.lines.edges.map((e) => e.node) };
 }
 
-export async function createCart(): Promise<{ cart: Cart | null; userErrors: UserError[] }> {
+export async function createCart(locale: Locale = DEFAULT_LOCALE): Promise<{ cart: Cart | null; userErrors: UserError[] }> {
   const { data } = await shopifyFetch<{ cartCreate: CartMutationResult }>({
     query: CART_CREATE,
-    variables: {},
+    variables: { language: shopifyLanguage(locale) },
     retry: false,
   });
   return { cart: normalize(data.cartCreate.cart), userErrors: data.cartCreate.userErrors };
 }
 
-export async function getCart(cartId: string): Promise<Cart | null> {
+export async function getCart(cartId: string, locale: Locale = DEFAULT_LOCALE): Promise<Cart | null> {
   const { data } = await shopifyFetch<{ cart: RawCart | null }>({
     query: GET_CART,
-    variables: { id: cartId },
+    variables: { id: cartId, language: shopifyLanguage(locale) },
   });
   return normalize(data.cart);
 }
@@ -51,10 +53,11 @@ export async function getCart(cartId: string): Promise<Cart | null> {
 export async function addCartLines(
   cartId: string,
   lines: { merchandiseId: string; quantity: number }[],
+  locale: Locale = DEFAULT_LOCALE,
 ) {
   const { data } = await shopifyFetch<{ cartLinesAdd: CartMutationResult }>({
     query: CART_LINES_ADD,
-    variables: { cartId, lines },
+    variables: { cartId, lines, language: shopifyLanguage(locale) },
     retry: false,
   });
   return { cart: normalize(data.cartLinesAdd.cart), userErrors: data.cartLinesAdd.userErrors };
@@ -63,28 +66,29 @@ export async function addCartLines(
 export async function updateCartLines(
   cartId: string,
   lines: { id: string; quantity: number }[],
+  locale: Locale = DEFAULT_LOCALE,
 ) {
   const { data } = await shopifyFetch<{ cartLinesUpdate: CartMutationResult }>({
     query: CART_LINES_UPDATE,
-    variables: { cartId, lines },
+    variables: { cartId, lines, language: shopifyLanguage(locale) },
     retry: false,
   });
   return { cart: normalize(data.cartLinesUpdate.cart), userErrors: data.cartLinesUpdate.userErrors };
 }
 
-export async function removeCartLines(cartId: string, lineIds: string[]) {
+export async function removeCartLines(cartId: string, lineIds: string[], locale: Locale = DEFAULT_LOCALE) {
   const { data } = await shopifyFetch<{ cartLinesRemove: CartMutationResult }>({
     query: CART_LINES_REMOVE,
-    variables: { cartId, lineIds },
+    variables: { cartId, lineIds, language: shopifyLanguage(locale) },
     retry: false,
   });
   return { cart: normalize(data.cartLinesRemove.cart), userErrors: data.cartLinesRemove.userErrors };
 }
 
-export async function updateDiscountCodes(cartId: string, discountCodes: string[]) {
+export async function updateDiscountCodes(cartId: string, discountCodes: string[], locale: Locale = DEFAULT_LOCALE) {
   const { data } = await shopifyFetch<{ cartDiscountCodesUpdate: CartMutationResult }>({
     query: CART_DISCOUNT_CODES_UPDATE,
-    variables: { cartId, discountCodes },
+    variables: { cartId, discountCodes, language: shopifyLanguage(locale) },
     retry: false,
   });
   return {

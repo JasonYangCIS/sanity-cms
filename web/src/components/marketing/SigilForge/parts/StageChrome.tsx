@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import * as React from "react";
 import { cn } from "@/utils/cn";
@@ -67,10 +68,11 @@ function Chip({
 }
 
 export function StageHint() {
+  const { t } = useI18n();
   return (
     <div className={cn(styles.sf__hint, styles.tMono)}>
-      <span>◉ DRAG TO ROTATE</span>
-      <span>⌁ SCROLL TO ZOOM</span>
+      <span>{t.sigil.drag}</span>
+      <span>{t.sigil.scroll}</span>
     </div>
   );
 }

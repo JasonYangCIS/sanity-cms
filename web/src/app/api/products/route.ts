@@ -1,3 +1,4 @@
+import { toLocale } from "@/i18n/config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getProductByHandle, resolveProductsByHandles, resolveProductGrid } from "@/lib/shopify/product";
@@ -17,6 +18,7 @@ const filtersSchema = z
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const locale = toLocale(url.searchParams.get("locale"));
   const handle = url.searchParams.get("handle");
   const handlesParam = url.searchParams.get("handles");
   const collection = url.searchParams.get("collection");
@@ -27,7 +29,7 @@ export async function GET(req: Request) {
   const filtersParam = url.searchParams.get("filters");
   if (handlesParam) {
     try {
-      const results = await resolveProductsByHandles(handlesParam.split(","));
+      const results = await resolveProductsByHandles(handlesParam.split(","), locale);
       return NextResponse.json({ results });
     } catch {
       return NextResponse.json({ results: [] }, { status: 500 });
@@ -49,7 +51,7 @@ export async function GET(req: Request) {
   }
   try {
     if (handle) {
-      const product = await getProductByHandle(handle);
+      const product = await getProductByHandle(handle, locale);
       return NextResponse.json({ products: product ? [product] : [] });
     }
     const { products, facets } = await resolveProductGrid({
@@ -58,6 +60,7 @@ export async function GET(req: Request) {
       limit,
       sort,
       filters,
+      locale,
     });
     return NextResponse.json({ products, facets });
   } catch {
