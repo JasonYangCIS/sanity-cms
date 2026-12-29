@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, isLocale, stripLocale } from "@/i18n/config";
+import {
+  CAMPAIGN_COOKIE,
+  CAMPAIGN_HEADER,
+  FIRST_SEEN_COOKIE,
+  PREVIEW_HEADER,
+} from "@/lib/personalization/signals";
 
 /** Security headers for every page. */
 
@@ -23,7 +29,7 @@ const CSP = [
  * rewritten to /en, and a typed /en address is redirected to the short form.
  */
 function route(req: NextRequest): NextResponse {
-  const { pathname } = req.nextUrl;
+  const { pathname, searchParams } = req.nextUrl;
   // API routes and files (llms.txt, sitemap.xml, post.md, images) are not localized here.
   if (pathname.startsWith("/api/") || /\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
   const prefix = pathname.split("/")[1];
@@ -32,10 +38,31 @@ function route(req: NextRequest): NextResponse {
     url.pathname = stripLocale(pathname);
     return NextResponse.redirect(url, 308);
   }
-  if (isLocale(prefix)) return NextResponse.next();
-  const url = req.nextUrl.clone();
-  url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.rewrite(url);
+
+  // What this request says about the visitor, for personalized sections. The
+  // headers are overwritten so that a client cannot send its own.
+  const headers = new Headers(req.headers);
+  const campaign = searchParams.get("utm_campaign")?.slice(0, 80);
+  const preview = searchParams.get("previewAudience")?.slice(0, 200);
+  for (const [name, value] of [[CAMPAIGN_HEADER, campaign], [PREVIEW_HEADER, preview]] as const) {
+    if (value) headers.set(name, encodeURIComponent(value));
+    else headers.delete(name);
+  }
+
+  let res: NextResponse;
+  if (isLocale(prefix)) res = NextResponse.next({ request: { headers } });
+  else {
+    const url = req.nextUrl.clone();
+    url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
+    res = NextResponse.rewrite(url, { request: { headers } });
+  }
+
+  const cookie = { httpOnly: true, sameSite: "lax", secure: !isDev, path: "/" } as const;
+  if (campaign) res.cookies.set(CAMPAIGN_COOKIE, campaign, { ...cookie, maxAge: 60 * 60 * 24 * 30 });
+  if (!req.cookies.has(FIRST_SEEN_COOKIE)) {
+    res.cookies.set(FIRST_SEEN_COOKIE, String(Date.now()), { ...cookie, maxAge: 60 * 60 * 24 * 365 });
+  }
+  return res;
 }
 
 export function proxy(req: NextRequest) {

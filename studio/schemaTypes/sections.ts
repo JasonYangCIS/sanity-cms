@@ -159,6 +159,7 @@ const sections = defineField({
     defineArrayMember({type: 'faqSection'}),
     defineArrayMember({type: 'richTextSection'}),
     defineArrayMember({type: 'sigilForgeSection'}),
+    defineArrayMember({type: 'personalizedSection'}),
   ],
 })
 

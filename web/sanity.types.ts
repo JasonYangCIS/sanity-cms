@@ -31,6 +31,69 @@ export type CompareCardImage = {
   _type: "image";
 };
 
+export type AudienceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "audience";
+};
+
+export type PersonalizedSection = {
+  _type: "personalizedSection";
+  name?: string;
+  variants?: Array<{
+    audience?: AudienceReference;
+    sections?: Array<
+      | ({
+          _key: string;
+        } & HeroSection)
+      | ({
+          _key: string;
+        } & ProductGridSection)
+      | ({
+          _key: string;
+        } & SelectedProductsSection)
+      | ({
+          _key: string;
+        } & CompareCardsSection)
+      | ({
+          _key: string;
+        } & FaqSection)
+      | ({
+          _key: string;
+        } & RichTextSection)
+      | ({
+          _key: string;
+        } & SigilForgeSection)
+    >;
+    _type: "variant";
+    _key: string;
+  }>;
+  fallback?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
+      } & ProductGridSection)
+    | ({
+        _key: string;
+      } & SelectedProductsSection)
+    | ({
+        _key: string;
+      } & CompareCardsSection)
+    | ({
+        _key: string;
+      } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
+  >;
+};
+
 export type DataTable = {
   _type: "dataTable";
   caption?: string;
@@ -380,6 +443,9 @@ export type CollectionPage = {
     | ({
         _key: string;
       } & SigilForgeSection)
+    | ({
+        _key: string;
+      } & PersonalizedSection)
   >;
 };
 
@@ -414,6 +480,9 @@ export type ProductPage = {
     | ({
         _key: string;
       } & SigilForgeSection)
+    | ({
+        _key: string;
+      } & PersonalizedSection)
   >;
 };
 
@@ -449,7 +518,28 @@ export type Page = {
     | ({
         _key: string;
       } & SigilForgeSection)
+    | ({
+        _key: string;
+      } & PersonalizedSection)
   >;
+};
+
+export type Audience = {
+  _id: string;
+  _type: "audience";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  signedIn?: "yes" | "no";
+  orderHistory?: "some" | "none";
+  cart?: "filled" | "empty";
+  visitor?: "new" | "returning";
+  campaign?: string;
+  countries?: Array<string>;
+  startsAt?: string;
+  endsAt?: string;
 };
 
 export type SanityImageCrop = {
@@ -706,6 +796,8 @@ export type Geopoint = {
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
   | CompareCardImage
+  | AudienceReference
+  | PersonalizedSection
   | DataTable
   | Cta
   | Callout
@@ -735,6 +827,7 @@ export type AllSanitySchemaTypes =
   | CollectionPage
   | ProductPage
   | Page
+  | Audience
   | SanityImageCrop
   | SanityImageHotspot
   | AuthorReference
@@ -852,7 +945,7 @@ export type BLOG_CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PRODUCT_PAGE_QUERY
-// Query: coalesce(    *[_type == "productPage" && handle == $handle && language == $locale][0],    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "productPage" && handle == $handle && language == $locale][0],    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){   sections[]{      ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  },    _type == "personalizedSection" => {      variants[]{        _key,        "audience": audience->{          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,          startsAt, endsAt        },        sections[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }      },      fallback[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }    }  } }
 export type PRODUCT_PAGE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -937,6 +1030,323 @@ export type PRODUCT_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "personalizedSection";
+        name?: string;
+        variants: Array<{
+          _key: string;
+          audience: {
+            key: string | null;
+            signedIn: "no" | "yes" | null;
+            orderHistory: "none" | "some" | null;
+            cart: "empty" | "filled" | null;
+            visitor: "new" | "returning" | null;
+            campaign: string | null;
+            countries: Array<string> | null;
+            startsAt: string | null;
+            endsAt: string | null;
+          } | null;
+          sections: Array<
+            | {
+                _key: string;
+                _type: "compareCardsSection";
+                items: Array<{
+                  label?: string;
+                  productHandle?: string;
+                  image?: CompareCardImage;
+                  sidebarContent?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "compareCard";
+                  _key: string;
+                  imageUrl: string | null;
+                  imageAlt: string | null;
+                }> | null;
+              }
+            | {
+                _key: string;
+                _type: "faqSection";
+                heading?: string;
+                items?: Array<{
+                  question?: string;
+                  answer?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "faq";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "heroSection";
+                eyebrow?: string;
+                heading?: string;
+                body?: string;
+                ctaLabel?: string;
+                ctaHref?: string;
+                image?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt?: string;
+                  _type: "image";
+                };
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }
+            | {
+                _key: string;
+                _type: "productGridSection";
+                heading?: string;
+                collectionHandle?: string;
+                query?: string;
+                limit?: number;
+                enableControls?: boolean;
+              }
+            | {
+                _key: string;
+                _type: "richTextSection";
+                body?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "selectedProductsSection";
+                heading?: string;
+                handles?: Array<string>;
+              }
+            | {
+                _key: string;
+                _type: "sigilForgeSection";
+                eyebrow?: string;
+                heading?: string;
+                headingAccent?: string;
+                body?: string;
+              }
+          > | null;
+        }> | null;
+        fallback: Array<
+          | {
+              _key: string;
+              _type: "compareCardsSection";
+              items: Array<{
+                label?: string;
+                productHandle?: string;
+                image?: CompareCardImage;
+                sidebarContent?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "compareCard";
+                _key: string;
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }> | null;
+            }
+          | {
+              _key: string;
+              _type: "faqSection";
+              heading?: string;
+              items?: Array<{
+                question?: string;
+                answer?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "faq";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "heroSection";
+              eyebrow?: string;
+              heading?: string;
+              body?: string;
+              ctaLabel?: string;
+              ctaHref?: string;
+              image?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                alt?: string;
+                _type: "image";
+              };
+              imageUrl: string | null;
+              imageAlt: string | null;
+            }
+          | {
+              _key: string;
+              _type: "productGridSection";
+              heading?: string;
+              collectionHandle?: string;
+              query?: string;
+              limit?: number;
+              enableControls?: boolean;
+            }
+          | {
+              _key: string;
+              _type: "richTextSection";
+              body?: Array<{
+                children?: Array<{
+                  marks?: Array<string>;
+                  text?: string;
+                  _type: "span";
+                  _key: string;
+                }>;
+                style?:
+                  | "blockquote"
+                  | "h1"
+                  | "h2"
+                  | "h3"
+                  | "h4"
+                  | "h5"
+                  | "h6"
+                  | "normal";
+                listItem?: "bullet" | "number";
+                markDefs?: Array<{
+                  href?: string;
+                  _type: "link";
+                  _key: string;
+                }>;
+                level?: number;
+                _type: "block";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "selectedProductsSection";
+              heading?: string;
+              handles?: Array<string>;
+            }
+          | {
+              _key: string;
+              _type: "sigilForgeSection";
+              eyebrow?: string;
+              heading?: string;
+              headingAccent?: string;
+              body?: string;
+            }
+        > | null;
+      }
+    | {
+        _key: string;
         _type: "productGridSection";
         heading?: string;
         collectionHandle?: string;
@@ -986,7 +1396,7 @@ export type PRODUCT_PAGE_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: COLLECTION_PAGE_QUERY
-// Query: coalesce(    *[_type == "collectionPage" && handle == $handle && language == $locale][0],    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "collectionPage" && handle == $handle && language == $locale][0],    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{      ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  },    _type == "personalizedSection" => {      variants[]{        _key,        "audience": audience->{          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,          startsAt, endsAt        },        sections[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }      },      fallback[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }    }  } }
 export type COLLECTION_PAGE_QUERY_RESULT = {
   title: string | null;
   seoDescription: string | null;
@@ -1073,6 +1483,323 @@ export type COLLECTION_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "personalizedSection";
+        name?: string;
+        variants: Array<{
+          _key: string;
+          audience: {
+            key: string | null;
+            signedIn: "no" | "yes" | null;
+            orderHistory: "none" | "some" | null;
+            cart: "empty" | "filled" | null;
+            visitor: "new" | "returning" | null;
+            campaign: string | null;
+            countries: Array<string> | null;
+            startsAt: string | null;
+            endsAt: string | null;
+          } | null;
+          sections: Array<
+            | {
+                _key: string;
+                _type: "compareCardsSection";
+                items: Array<{
+                  label?: string;
+                  productHandle?: string;
+                  image?: CompareCardImage;
+                  sidebarContent?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "compareCard";
+                  _key: string;
+                  imageUrl: string | null;
+                  imageAlt: string | null;
+                }> | null;
+              }
+            | {
+                _key: string;
+                _type: "faqSection";
+                heading?: string;
+                items?: Array<{
+                  question?: string;
+                  answer?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "faq";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "heroSection";
+                eyebrow?: string;
+                heading?: string;
+                body?: string;
+                ctaLabel?: string;
+                ctaHref?: string;
+                image?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt?: string;
+                  _type: "image";
+                };
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }
+            | {
+                _key: string;
+                _type: "productGridSection";
+                heading?: string;
+                collectionHandle?: string;
+                query?: string;
+                limit?: number;
+                enableControls?: boolean;
+              }
+            | {
+                _key: string;
+                _type: "richTextSection";
+                body?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "selectedProductsSection";
+                heading?: string;
+                handles?: Array<string>;
+              }
+            | {
+                _key: string;
+                _type: "sigilForgeSection";
+                eyebrow?: string;
+                heading?: string;
+                headingAccent?: string;
+                body?: string;
+              }
+          > | null;
+        }> | null;
+        fallback: Array<
+          | {
+              _key: string;
+              _type: "compareCardsSection";
+              items: Array<{
+                label?: string;
+                productHandle?: string;
+                image?: CompareCardImage;
+                sidebarContent?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "compareCard";
+                _key: string;
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }> | null;
+            }
+          | {
+              _key: string;
+              _type: "faqSection";
+              heading?: string;
+              items?: Array<{
+                question?: string;
+                answer?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "faq";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "heroSection";
+              eyebrow?: string;
+              heading?: string;
+              body?: string;
+              ctaLabel?: string;
+              ctaHref?: string;
+              image?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                alt?: string;
+                _type: "image";
+              };
+              imageUrl: string | null;
+              imageAlt: string | null;
+            }
+          | {
+              _key: string;
+              _type: "productGridSection";
+              heading?: string;
+              collectionHandle?: string;
+              query?: string;
+              limit?: number;
+              enableControls?: boolean;
+            }
+          | {
+              _key: string;
+              _type: "richTextSection";
+              body?: Array<{
+                children?: Array<{
+                  marks?: Array<string>;
+                  text?: string;
+                  _type: "span";
+                  _key: string;
+                }>;
+                style?:
+                  | "blockquote"
+                  | "h1"
+                  | "h2"
+                  | "h3"
+                  | "h4"
+                  | "h5"
+                  | "h6"
+                  | "normal";
+                listItem?: "bullet" | "number";
+                markDefs?: Array<{
+                  href?: string;
+                  _type: "link";
+                  _key: string;
+                }>;
+                level?: number;
+                _type: "block";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "selectedProductsSection";
+              heading?: string;
+              handles?: Array<string>;
+            }
+          | {
+              _key: string;
+              _type: "sigilForgeSection";
+              eyebrow?: string;
+              heading?: string;
+              headingAccent?: string;
+              body?: string;
+            }
+        > | null;
+      }
+    | {
+        _key: string;
         _type: "productGridSection";
         heading?: string;
         collectionHandle?: string;
@@ -1129,7 +1856,7 @@ export type COLLECTION_PAGES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PAGE_QUERY
-// Query: coalesce(    *[_type == "page" && slug.current == $slug && language == $locale][0],    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "page" && slug.current == $slug && language == $locale][0],    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{      ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  },    _type == "personalizedSection" => {      variants[]{        _key,        "audience": audience->{          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,          startsAt, endsAt        },        sections[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }      },      fallback[]{   ...,  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },  _type == "compareCardsSection" => {    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }  } }    }  } }
 export type PAGE_QUERY_RESULT = {
   title: string | null;
   seoDescription: string | null;
@@ -1216,6 +1943,323 @@ export type PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "personalizedSection";
+        name?: string;
+        variants: Array<{
+          _key: string;
+          audience: {
+            key: string | null;
+            signedIn: "no" | "yes" | null;
+            orderHistory: "none" | "some" | null;
+            cart: "empty" | "filled" | null;
+            visitor: "new" | "returning" | null;
+            campaign: string | null;
+            countries: Array<string> | null;
+            startsAt: string | null;
+            endsAt: string | null;
+          } | null;
+          sections: Array<
+            | {
+                _key: string;
+                _type: "compareCardsSection";
+                items: Array<{
+                  label?: string;
+                  productHandle?: string;
+                  image?: CompareCardImage;
+                  sidebarContent?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "compareCard";
+                  _key: string;
+                  imageUrl: string | null;
+                  imageAlt: string | null;
+                }> | null;
+              }
+            | {
+                _key: string;
+                _type: "faqSection";
+                heading?: string;
+                items?: Array<{
+                  question?: string;
+                  answer?: Array<{
+                    children?: Array<{
+                      marks?: Array<string>;
+                      text?: string;
+                      _type: "span";
+                      _key: string;
+                    }>;
+                    style?:
+                      | "blockquote"
+                      | "h1"
+                      | "h2"
+                      | "h3"
+                      | "h4"
+                      | "h5"
+                      | "h6"
+                      | "normal";
+                    listItem?: "bullet" | "number";
+                    markDefs?: Array<{
+                      href?: string;
+                      _type: "link";
+                      _key: string;
+                    }>;
+                    level?: number;
+                    _type: "block";
+                    _key: string;
+                  }>;
+                  _type: "faq";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "heroSection";
+                eyebrow?: string;
+                heading?: string;
+                body?: string;
+                ctaLabel?: string;
+                ctaHref?: string;
+                image?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt?: string;
+                  _type: "image";
+                };
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }
+            | {
+                _key: string;
+                _type: "productGridSection";
+                heading?: string;
+                collectionHandle?: string;
+                query?: string;
+                limit?: number;
+                enableControls?: boolean;
+              }
+            | {
+                _key: string;
+                _type: "richTextSection";
+                body?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+              }
+            | {
+                _key: string;
+                _type: "selectedProductsSection";
+                heading?: string;
+                handles?: Array<string>;
+              }
+            | {
+                _key: string;
+                _type: "sigilForgeSection";
+                eyebrow?: string;
+                heading?: string;
+                headingAccent?: string;
+                body?: string;
+              }
+          > | null;
+        }> | null;
+        fallback: Array<
+          | {
+              _key: string;
+              _type: "compareCardsSection";
+              items: Array<{
+                label?: string;
+                productHandle?: string;
+                image?: CompareCardImage;
+                sidebarContent?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "compareCard";
+                _key: string;
+                imageUrl: string | null;
+                imageAlt: string | null;
+              }> | null;
+            }
+          | {
+              _key: string;
+              _type: "faqSection";
+              heading?: string;
+              items?: Array<{
+                question?: string;
+                answer?: Array<{
+                  children?: Array<{
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }>;
+                  style?:
+                    | "blockquote"
+                    | "h1"
+                    | "h2"
+                    | "h3"
+                    | "h4"
+                    | "h5"
+                    | "h6"
+                    | "normal";
+                  listItem?: "bullet" | "number";
+                  markDefs?: Array<{
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }>;
+                  level?: number;
+                  _type: "block";
+                  _key: string;
+                }>;
+                _type: "faq";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "heroSection";
+              eyebrow?: string;
+              heading?: string;
+              body?: string;
+              ctaLabel?: string;
+              ctaHref?: string;
+              image?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                alt?: string;
+                _type: "image";
+              };
+              imageUrl: string | null;
+              imageAlt: string | null;
+            }
+          | {
+              _key: string;
+              _type: "productGridSection";
+              heading?: string;
+              collectionHandle?: string;
+              query?: string;
+              limit?: number;
+              enableControls?: boolean;
+            }
+          | {
+              _key: string;
+              _type: "richTextSection";
+              body?: Array<{
+                children?: Array<{
+                  marks?: Array<string>;
+                  text?: string;
+                  _type: "span";
+                  _key: string;
+                }>;
+                style?:
+                  | "blockquote"
+                  | "h1"
+                  | "h2"
+                  | "h3"
+                  | "h4"
+                  | "h5"
+                  | "h6"
+                  | "normal";
+                listItem?: "bullet" | "number";
+                markDefs?: Array<{
+                  href?: string;
+                  _type: "link";
+                  _key: string;
+                }>;
+                level?: number;
+                _type: "block";
+                _key: string;
+              }>;
+            }
+          | {
+              _key: string;
+              _type: "selectedProductsSection";
+              heading?: string;
+              handles?: Array<string>;
+            }
+          | {
+              _key: string;
+              _type: "sigilForgeSection";
+              eyebrow?: string;
+              heading?: string;
+              headingAccent?: string;
+              body?: string;
+            }
+        > | null;
+      }
+    | {
+        _key: string;
         _type: "productGridSection";
         heading?: string;
         collectionHandle?: string;
@@ -1276,10 +2320,10 @@ declare global {
     '\n  *[_type == "post" && defined(slug.current) && (\n    coalesce(language, "en") == $locale ||\n    (coalesce(language, "en") == "en" &&\n      !(slug.current in *[_type == "post" && language == $locale].slug.current))\n  )] | order(coalesce(publishedAt, updatedAt) desc){\n    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,\n    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,\n    "featuredImage": featuredImage{\n      alt, "url": asset->url,\n      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n    },\n    "author": author->{\n      _id, name, "slug": slug.current, schemaType, profileUrl,\n      "bio": coalesce(bioTranslations[language == $locale][0].value, bio),\n      "avatar": avatar{ alt, "url": asset->url }\n    },\n    "categories": categories[]->{\n      _id, "slug": slug.current,\n      "title": coalesce(titleTranslations[language == $locale][0].value, title),\n      "description": coalesce(descriptionTranslations[language == $locale][0].value, description)\n    },\n    "relatedPostIds": relatedPosts[]._ref\n  }\n': BLOG_POSTS_QUERY_RESULT;
     '\n  coalesce(\n    *[_type == "post" && slug.current == $slug && language == $locale][0],\n    *[_type == "post" && slug.current == $slug && coalesce(language, "en") == "en"][0]\n  ){ body, citations }\n': BLOG_POST_DETAIL_QUERY_RESULT;
     '\n  *[_type == "category" && defined(slug.current)] | order(title asc){\n    _id, "slug": slug.current,\n    "title": coalesce(titleTranslations[language == $locale][0].value, title),\n    "description": coalesce(descriptionTranslations[language == $locale][0].value, description)\n  }\n': BLOG_CATEGORIES_QUERY_RESULT;
-    '\n  coalesce(\n    *[_type == "productPage" && handle == $handle && language == $locale][0],\n    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
-    '\n  coalesce(\n    *[_type == "collectionPage" && handle == $handle && language == $locale][0],\n    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "productPage" && handle == $handle && language == $locale][0],\n    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ \n  sections[]{\n    \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n,\n    _type == "personalizedSection" => {\n      variants[]{\n        _key,\n        "audience": audience->{\n          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,\n          startsAt, endsAt\n        },\n        sections[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n      },\n      fallback[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "collectionPage" && handle == $handle && language == $locale][0],\n    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n,\n    _type == "personalizedSection" => {\n      variants[]{\n        _key,\n        "audience": audience->{\n          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,\n          startsAt, endsAt\n        },\n        sections[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n      },\n      fallback[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
     '\n  *[_type == "collectionPage" && defined(handle) && coalesce(language, "en") == "en"]{ handle }\n': COLLECTION_PAGES_QUERY_RESULT;
-    '\n  coalesce(\n    *[_type == "page" && slug.current == $slug && language == $locale][0],\n    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PAGE_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "page" && slug.current == $slug && language == $locale][0],\n    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n,\n    _type == "personalizedSection" => {\n      variants[]{\n        _key,\n        "audience": audience->{\n          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,\n          startsAt, endsAt\n        },\n        sections[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n      },\n      fallback[]{ \n  ...,\n  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n  _type == "compareCardsSection" => {\n    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n  }\n }\n    }\n  }\n }\n': PAGE_QUERY_RESULT;
     '\n  *[_type == "page" && defined(slug.current) && coalesce(language, "en") == "en"]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
   }
 }
