@@ -1,3 +1,4 @@
+import { requestFetchOptions } from "@/sanity/lib/live";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Sections from "@/components/sections/Sections";
@@ -7,7 +8,7 @@ import { getPage } from "@/lib/pages";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const locale = toLocale((await params).locale);
-  const page = await getPage("home", locale);
+  const page = await getPage("home", locale, await requestFetchOptions(false));
   return {
     title: page?.title ?? getDictionary(locale).common.home,
     description: page?.seoDescription ?? undefined,

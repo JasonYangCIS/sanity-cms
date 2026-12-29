@@ -1,3 +1,5 @@
+import { draftMode } from "next/headers";
+import PreviewMode from "@/components/preview/PreviewMode";
 import { notFound } from "next/navigation";
 import LocaleProvider from "@/components/i18n/LocaleProvider";
 import { INTL_LOCALES, LOCALES, isLocale, toLocale, type Locale } from "@/i18n/config";
@@ -68,6 +70,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
+  const { isEnabled: isPreview } = await draftMode();
 
   return (
     <html
@@ -99,7 +102,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           }}
         />
         </LocaleProvider>
-        <SanityLive />
+        <SanityLive includeDrafts={isPreview} />
+        {isPreview && <PreviewMode />}
       </body>
     </html>
   );

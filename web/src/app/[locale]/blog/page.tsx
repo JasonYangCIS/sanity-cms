@@ -1,3 +1,4 @@
+import { stegaClean } from "next-sanity";
 import { localeAlternates, localePath, toLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -81,7 +82,7 @@ async function Listing({ query, locale }: { query: Awaited<BlogSearchParams>; lo
     pathname: "/blog",
     title: heading,
     description,
-    listing,
+    listing: stegaClean(listing),
     locale,
   });
 

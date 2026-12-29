@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
-import { stegaClean } from "next-sanity";
-import { sanityFetch } from "@/sanity/lib/live";
+import { cleanCodeFields } from "@/sanity/lib/clean";
+import { requestFetchOptions, sanityFetch, type FetchOptions } from "@/sanity/lib/live";
 import {
   BLOG_CATEGORIES_QUERY,
   BLOG_POSTS_QUERY,
@@ -73,25 +73,37 @@ function toPost(row: Row): BlogPost {
   };
 }
 
-async function listAllPosts(locale: Locale): Promise<BlogPost[]> {
+// The exported functions read the request's preview state unless given `options`.
+async function fetchPosts(locale: Locale, options: FetchOptions): Promise<BlogPost[]> {
   "use cache";
-  const { data } = await sanityFetch({ query: BLOG_POSTS_QUERY, params: { locale } });
-  return stegaClean(data).map(toPost);
+  const { data } = await sanityFetch({ query: BLOG_POSTS_QUERY, params: { locale }, ...options });
+  return cleanCodeFields(data).map(toPost);
 }
 
-export async function listBlogCategories(locale: Locale): Promise<BlogCategory[]> {
+async function fetchCategories(locale: Locale, options: FetchOptions): Promise<BlogCategory[]> {
   "use cache";
-  const { data } = await sanityFetch({ query: BLOG_CATEGORIES_QUERY, params: { locale } });
-  return stegaClean(data).map(toCategory);
+  const { data } = await sanityFetch({ query: BLOG_CATEGORIES_QUERY, params: { locale }, ...options });
+  return cleanCodeFields(data).map(toCategory);
 }
 
-export async function getBlogCategoryBySlug(slug: string, locale: Locale) {
-  return (await listBlogCategories(locale)).find((category) => category.slug === slug) ?? null;
+async function fetchPostDetail(slug: string, locale: Locale, options: FetchOptions) {
+  "use cache";
+  const { data } = await sanityFetch({ query: BLOG_POST_DETAIL_QUERY, params: { slug, locale }, ...options });
+  return cleanCodeFields(data);
+}
+
+export async function listBlogCategories(locale: Locale, options?: FetchOptions): Promise<BlogCategory[]> {
+  return fetchCategories(locale, options ?? (await requestFetchOptions()));
+}
+
+export async function getBlogCategoryBySlug(slug: string, locale: Locale, options?: FetchOptions) {
+  return (await listBlogCategories(locale, options)).find((category) => category.slug === slug) ?? null;
 }
 
 /** Posts that may appear in listings, feeds and the sitemap. */
-export async function listIndexablePosts(locale: Locale) {
-  return (await listAllPosts(locale)).filter((post) => !post.noIndex);
+export async function listIndexablePosts(locale: Locale, options?: FetchOptions) {
+  const posts = await fetchPosts(locale, options ?? (await requestFetchOptions()));
+  return posts.filter((post) => !post.noIndex);
 }
 
 export async function listBlogTags(locale: Locale) {
@@ -111,13 +123,13 @@ export async function listPublishedBlogPosts(locale: Locale, filters: BlogListFi
 export async function getBlogPostBySlug(
   slug: string,
   locale: Locale,
+  options?: FetchOptions,
 ): Promise<{ post: BlogPost; body: BlogBody } | null> {
-  "use cache";
-  const [posts, result] = await Promise.all([
-    listAllPosts(locale),
-    sanityFetch({ query: BLOG_POST_DETAIL_QUERY, params: { slug, locale } }),
+  const resolved = options ?? (await requestFetchOptions());
+  const [posts, data] = await Promise.all([
+    fetchPosts(locale, resolved),
+    fetchPostDetail(slug, locale, resolved),
   ]);
-  const data = stegaClean(result.data);
   const summary = posts.find((post) => post.slug === slug);
   if (!summary || !data) return null;
   const body = data.body ?? [];

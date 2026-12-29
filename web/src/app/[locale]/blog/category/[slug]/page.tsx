@@ -1,3 +1,5 @@
+import { PUBLISHED, requestFetchOptions } from "@/sanity/lib/live";
+import { stegaClean } from "next-sanity";
 import { localeAlternates, localePath, toLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -22,7 +24,7 @@ function first(value: string | string[] | undefined): string | null {
 }
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
-  return (await listBlogCategories(toLocale(params.locale))).map(({ slug }) => ({ slug }));
+  return (await listBlogCategories(toLocale(params.locale), PUBLISHED)).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params, searchParams }: {
@@ -32,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: {
   const [{ slug, ...rest }, query] = await Promise.all([params, searchParams]);
   const locale = toLocale(rest.locale);
   const t = getDictionary(locale);
-  const category = await getBlogCategoryBySlug(slug, locale);
+  const category = await getBlogCategoryBySlug(slug, locale, await requestFetchOptions(false));
   if (!category) return {};
   const page = Number(first(query.page) ?? "1");
   const tag = first(query.tag);
@@ -89,10 +91,10 @@ async function Listing({
   const jsonLd = createBlogListingJsonLd({
     origin: process.env.APP_ORIGIN ?? "http://localhost:3000",
     pathname,
-    title: category.name,
-    description,
-    listing,
-    category,
+    title: stegaClean(category.name),
+    description: stegaClean(description),
+    listing: stegaClean(listing),
+    category: stegaClean(category),
     locale,
   });
 

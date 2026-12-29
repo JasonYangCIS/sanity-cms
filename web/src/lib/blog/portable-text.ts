@@ -1,3 +1,4 @@
+import { stegaClean } from "next-sanity";
 import type { BLOG_POST_DETAIL_QUERY_RESULT } from "../../../sanity.types";
 import type { BlogFaq } from "@/types/blog.types";
 
@@ -5,7 +6,7 @@ export type BlogBody = NonNullable<NonNullable<BLOG_POST_DETAIL_QUERY_RESULT>["b
 export type BlogTextBlock = Extract<BlogBody[number], { _type: "block" }>;
 
 export function blockText(block: BlogTextBlock): string {
-  return (block.children ?? []).map((child) => child.text ?? "").join("");
+  return stegaClean((block.children ?? []).map((child) => child.text ?? "").join(""));
 }
 
 export function countWords(body: BlogBody): number | null {

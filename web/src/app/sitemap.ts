@@ -1,3 +1,4 @@
+import { PUBLISHED } from "@/sanity/lib/live";
 import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from "@/i18n/config";
 import type { MetadataRoute } from "next";
 import { listProductHandles } from "@/lib/shopify/product";
@@ -7,8 +8,8 @@ import { listBlogCategories, listIndexablePosts } from "@/lib/blog/data";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.APP_ORIGIN ?? "http://localhost:3000";
   const [posts, categories, products, collections, pages] = await Promise.all([
-    listIndexablePosts(DEFAULT_LOCALE),
-    listBlogCategories(DEFAULT_LOCALE),
+    listIndexablePosts(DEFAULT_LOCALE, PUBLISHED),
+    listBlogCategories(DEFAULT_LOCALE, PUBLISHED),
     listProductHandles(),
     listCollectionPages(),
     listPageSlugs(),

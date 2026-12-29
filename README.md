@@ -47,6 +47,21 @@ The site sets two first-party cookies for this: `first_seen` and `campaign`. Cou
 from Vercel and is unknown locally. To add a kind of rule, extend the `audience` schema,
 `web/src/lib/personalization/` and the query in `web/src/sanity/lib/page-queries.ts`.
 
+## Visual editing
+
+In the Studio, **Presentation** shows the site with drafts. Click any text to open its field.
+
+It needs a token on the site, set as `SANITY_API_READ_TOKEN` in Vercel and `web/.env.local`:
+create it in [Manage](https://www.sanity.io/manage) → project → API → Tokens with the
+**Viewer** role. Without it the site works as before and preview stays off.
+
+The hosted Studio previews https://sanity-cms-mauve.vercel.app and a local one previews
+http://localhost:3000; set `SANITY_STUDIO_PREVIEW_URL` to change that. Product details come
+from Shopify and are not editable here.
+
+In preview, strings carry hidden characters that power the overlays. A new field that the
+code compares or puts in a URL must be listed in `web/src/sanity/lib/clean.ts`.
+
 ## Run locally
 
 `web/` uses a private package from GitHub Packages, so installing needs `GITHUB_TOKEN`

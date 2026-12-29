@@ -19,7 +19,8 @@ const CSP = [
   "font-src 'self' data:",
   // api.sanity.io is the live-update stream used by <SanityLive />.
   `connect-src 'self' https://*.api.sanity.io https://*.apicdn.sanity.io${isDev ? " ws: wss:" : ""}`,
-  "frame-ancestors 'none'",
+  // The Studio's Presentation tool shows the site in a frame.
+  `frame-ancestors 'self' https://jasonyang-sanity-cms.sanity.studio https://www.sanity.io${isDev ? " http://localhost:3333" : ""}`,
   "base-uri 'self'",
   "form-action 'self' https://*.myshopify.com https://shopify.com https://shop.app",
 ].join("; ");
