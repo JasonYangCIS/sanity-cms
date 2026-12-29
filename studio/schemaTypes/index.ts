@@ -1,6 +1,7 @@
 import {author} from './author'
 import {callout, cta, dataTable} from './blocks'
 import {category} from './category'
+import {audience, personalizedSection} from './personalization'
 import {editorialProfile} from './editorialProfile'
 import {post} from './post'
 import {
@@ -34,4 +35,6 @@ export const schemaTypes = [
   callout,
   cta,
   dataTable,
+  audience,
+  personalizedSection,
 ]

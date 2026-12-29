@@ -1,11 +1,26 @@
 import { defineQuery } from "next-sanity";
 
+const SECTION_FIELDS = `
+  ...,
+  _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },
+  _type == "compareCardsSection" => {
+    items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }
+  }
+`;
+
 const SECTIONS = `
   sections[]{
-    ...,
-    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },
-    _type == "compareCardsSection" => {
-      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }
+    ${SECTION_FIELDS},
+    _type == "personalizedSection" => {
+      variants[]{
+        _key,
+        "audience": audience->{
+          "key": slug.current, signedIn, orderHistory, cart, visitor, campaign, countries,
+          startsAt, endsAt
+        },
+        sections[]{ ${SECTION_FIELDS} }
+      },
+      fallback[]{ ${SECTION_FIELDS} }
     }
   }
 `;

@@ -1,5 +1,8 @@
 import { localePath, type Locale } from "@/i18n/config";
+import { Suspense } from "react";
 import { escapeHTML, toHTML, uriLooksSafe } from "@portabletext/to-html";
+import { chooseVariant } from "@/lib/personalization/context";
+import { personalizeText } from "@/lib/personalization/match";
 import CompareCards from "@/components/shopify/CompareCards/CompareCards";
 import HeroCentered from "@/components/marketing/HeroCentered/HeroCentered";
 import HeroSplit from "@/components/marketing/HeroSplit/HeroSplit";
@@ -14,6 +17,7 @@ import type { PAGE_QUERY_RESULT } from "../../../sanity.types";
 import SwrFallback from "./SwrFallback";
 
 type Section = NonNullable<NonNullable<PAGE_QUERY_RESULT>["sections"]>[number];
+type Personalized = Extract<Section, { _type: "personalizedSection" }>;
 
 /** Rich text from Sanity, with site links kept in the visitor's language. */
 function toLocalizedHtml(blocks: Parameters<typeof toHTML>[0], locale: Locale) {
@@ -112,16 +116,46 @@ async function renderSection(section: Section, locale: Locale) {
           }))}
         />
       );
+    case "personalizedSection": {
+      // Everyone gets the default content at once; a matching variant streams in.
+      const fallback = <SectionList sections={section.fallback ?? []} locale={locale} />;
+      return (
+        <Suspense fallback={fallback}>
+          <PersonalizedContent section={section} locale={locale} fallback={fallback} />
+        </Suspense>
+      );
+    }
     default:
       return null;
   }
 }
 
-export default async function Sections({ sections, locale }: { sections: Section[]; locale: Locale }) {
+async function PersonalizedContent({
+  section,
+  locale,
+  fallback,
+}: {
+  section: Personalized;
+  locale: Locale;
+  fallback: React.ReactNode;
+}) {
+  const variants = section.variants ?? [];
+  const { variant, firstName } = await chooseVariant(variants);
+  if (!variant) return fallback;
+  // {firstName} in a heading or text is replaced with the signed-in customer's name.
+  const sections = (variant.sections ?? []).map((inner) => personalizeText(inner, firstName));
+  return <SectionList sections={sections} locale={locale} />;
+}
+
+async function SectionList({ sections, locale }: { sections: Section[]; locale: Locale }) {
   const rendered = await Promise.all(
     sections.map(async (section) => (
       <div key={section._key}>{await renderSection(section, locale)}</div>
     )),
   );
   return <div className="flex flex-col gap-12">{rendered}</div>;
+}
+
+export default function Sections({ sections, locale }: { sections: Section[]; locale: Locale }) {
+  return <SectionList sections={sections} locale={locale} />;
 }

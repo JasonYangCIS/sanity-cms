@@ -27,6 +27,26 @@ To add a language, update `studio/languages.ts` and `web/src/i18n/config.ts`, ad
 dictionary and FAQ heading (`web/src/lib/blog/portable-text.ts`), and add it to the
 markdown rewrite in `web/next.config.ts`.
 
+## Personalization
+
+Sanity stores the variants; the site decides on the server which one each visitor sees.
+
+1. In the Studio, create an **Audience**. Every rule you fill in must be true: signed in or
+   out, order history, cart, first or returning visit, campaign link (`utm_campaign`),
+   country, date window.
+2. On a page, add a **Personalized** section. Give each variant an audience and content, and
+   set the content for everyone else. The first matching variant wins.
+3. Preview a variant with `?previewAudience=<key>` (comma-separated for several), or
+   `?previewAudience=default`.
+
+`{firstName}` in a variant's heading or text becomes the signed-in customer's first name.
+The default content is sent at once and a matching variant streams in after it. Content is
+public either way, so this is not a way to restrict access.
+
+The site sets two first-party cookies for this: `first_seen` and `campaign`. Country comes
+from Vercel and is unknown locally. To add a kind of rule, extend the `audience` schema,
+`web/src/lib/personalization/` and the query in `web/src/sanity/lib/page-queries.ts`.
+
 ## Run locally
 
 `web/` uses a private package from GitHub Packages, so installing needs `GITHUB_TOKEN`
@@ -69,7 +89,7 @@ After changing a schema or a query, run `npm run typegen` in `studio/`.
    - **Sanity CORS:** `cd studio && npx sanity cors add <APP_ORIGIN> --no-credentials`
    - **Sanity webhook** (Manage → API → Webhooks): URL `<APP_ORIGIN>/api/webhooks/sanity`,
      dataset `production`, on create, update and delete, filter
-     `_type in ["post", "author", "category", "page", "productPage", "collectionPage"]`,
+     `_type in ["post", "author", "category", "page", "productPage", "collectionPage", "audience"]`,
      secret `SANITY_REVALIDATE_SECRET`.
    - **Shopify sign-in:** in the Customer Account API settings, add the callback URI
      `<APP_ORIGIN>/api/auth/callback`, the origin `<APP_ORIGIN>`, and the logout URI `<APP_ORIGIN>`.
