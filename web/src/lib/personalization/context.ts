@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
 import { customerFetch } from "@/lib/auth/customer-token";
 import { COOKIE_NAMES, decryptSession } from "@/lib/auth/session";
 import { getCart } from "@/lib/shopify/cart";
@@ -64,6 +65,8 @@ const getHasCartItems = cache(async () => {
 export async function chooseVariant<T extends { audience: Audience | null }>(
   variants: T[],
 ): Promise<{ variant: T | null; firstName: string | null }> {
+  // Variants depend on the current time, so they are only chosen for a real request.
+  await connection();
   const [jar, head] = await Promise.all([cookies(), headers()]);
 
   // ?previewAudience=key shows that variant to anyone; "default" shows the default.
