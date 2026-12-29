@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import styles from "./QuantityStepper.module.scss";
 
 export interface QuantityStepperProps {
@@ -16,14 +17,15 @@ export default function QuantityStepper({
   max = 99,
   onChange,
   disabled,
-  ariaLabel = "Quantity",
+  ariaLabel,
 }: QuantityStepperProps) {
+  const { t } = useI18n();
   return (
-    <div className={`inline-flex items-center ${styles.group}`} role="group" aria-label={ariaLabel}>
+    <div className={`inline-flex items-center ${styles.group}`} role="group" aria-label={ariaLabel ?? t.cart.quantity}>
       <StepperBtn
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={disabled || value <= min}
-        aria-label="Decrease quantity"
+        aria-label={t.cart.decrease}
       >
         –
       </StepperBtn>
@@ -33,7 +35,7 @@ export default function QuantityStepper({
       <StepperBtn
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={disabled || value >= max}
-        aria-label="Increase quantity"
+        aria-label={t.cart.increase}
       >
         +
       </StepperBtn>

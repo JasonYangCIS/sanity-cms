@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {isUniqueInLanguage, languageField} from './i18n'
 
 const heading = defineField({name: 'heading', type: 'string'})
 const handleHint = 'The handle from the Shopify URL, for example the-complete-snowboard'
@@ -172,38 +173,56 @@ export const productPage = defineType({
   name: 'productPage',
   title: 'Product page content',
   type: 'document',
-  fields: [defineField({name: 'title', type: 'string'}), handle, sections],
-  preview: {select: {title: 'title', subtitle: 'handle'}},
+  fields: [languageField, defineField({name: 'title', type: 'string'}), handle, sections],
+  preview: {
+    select: {title: 'title', key: 'handle', language: 'language'},
+    prepare: ({title, key, language}) => ({
+      title,
+      subtitle: `${(language ?? 'en').toUpperCase()} · ${key}`,
+    }),
+  },
 })
 
 export const collectionPage = defineType({
   name: 'collectionPage',
   title: 'Collection page',
   type: 'document',
-  fields: [
+  fields: [languageField, 
     defineField({name: 'title', type: 'string', validation: (r) => r.required()}),
     handle,
     defineField({name: 'seoDescription', title: 'SEO description', type: 'text', rows: 3}),
     sections,
   ],
-  preview: {select: {title: 'title', subtitle: 'handle'}},
+  preview: {
+    select: {title: 'title', key: 'handle', language: 'language'},
+    prepare: ({title, key, language}) => ({
+      title,
+      subtitle: `${(language ?? 'en').toUpperCase()} · ${key}`,
+    }),
+  },
 })
 
 export const page = defineType({
   name: 'page',
   title: 'Page',
   type: 'document',
-  fields: [
+  fields: [languageField, 
     defineField({name: 'title', type: 'string', validation: (r) => r.required()}),
     defineField({
       name: 'slug',
       description: 'The page address. Use "home" for the front page.',
       type: 'slug',
-      options: {source: 'title'},
+      options: {source: 'title', isUnique: isUniqueInLanguage},
       validation: (r) => r.required(),
     }),
     defineField({name: 'seoDescription', title: 'SEO description', type: 'text', rows: 3}),
     sections,
   ],
-  preview: {select: {title: 'title', subtitle: 'slug.current'}},
+  preview: {
+    select: {title: 'title', key: 'slug.current', language: 'language'},
+    prepare: ({title, key, language}) => ({
+      title,
+      subtitle: `${(language ?? 'en').toUpperCase()} · ${key}`,
+    }),
+  },
 })

@@ -13,14 +13,16 @@ export function countWords(body: BlogBody): number | null {
   return text.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)?.length ?? null;
 }
 
-/** Questions are the H3s under a "Frequently asked questions" H2. */
+const FAQ_HEADINGS = ["frequently asked questions", "preguntas frecuentes", "questions fréquentes"];
+
+/** Questions are the H3s under a "Frequently asked questions" H2, in any site language. */
 export function extractFaqs(body: BlogBody): BlogFaq[] {
   const faqs: BlogFaq[] = [];
   let inSection = false;
   for (const block of body) {
     if (block._type !== "block") continue;
     const text = blockText(block).trim();
-    if (block.style === "h2") inSection = text.toLowerCase() === "frequently asked questions";
+    if (block.style === "h2") inSection = FAQ_HEADINGS.includes(text.toLowerCase());
     else if (!inSection) continue;
     else if (block.style === "h3") faqs.push({ question: text, answer: "" });
     else {

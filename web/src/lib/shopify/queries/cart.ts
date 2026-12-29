@@ -39,7 +39,7 @@ export const CART_FRAGMENT = /* GraphQL */ `
 
 export const CART_CREATE = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartCreate($input: CartInput) {
+  mutation CartCreate($input: CartInput, $language: LanguageCode) @inContext(language: $language) {
     cartCreate(input: $input) {
       cart { ...CartFields }
       userErrors { field message code }
@@ -49,14 +49,14 @@ export const CART_CREATE = /* GraphQL */ `
 
 export const GET_CART = /* GraphQL */ `
   ${CART_FRAGMENT}
-  query GetCart($id: ID!) {
+  query GetCart($id: ID!, $language: LanguageCode) @inContext(language: $language) {
     cart(id: $id) { ...CartFields }
   }
 `;
 
 export const CART_LINES_ADD = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+  mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!, $language: LanguageCode) @inContext(language: $language) {
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart { ...CartFields }
       userErrors { field message code }
@@ -66,7 +66,7 @@ export const CART_LINES_ADD = /* GraphQL */ `
 
 export const CART_LINES_UPDATE = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!, $language: LanguageCode) @inContext(language: $language) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
       cart { ...CartFields }
       userErrors { field message code }
@@ -76,7 +76,7 @@ export const CART_LINES_UPDATE = /* GraphQL */ `
 
 export const CART_LINES_REMOVE = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!, $language: LanguageCode) @inContext(language: $language) {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
       cart { ...CartFields }
       userErrors { field message code }
@@ -86,7 +86,7 @@ export const CART_LINES_REMOVE = /* GraphQL */ `
 
 export const CART_DISCOUNT_CODES_UPDATE = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]) {
+  mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!], $language: LanguageCode) @inContext(language: $language) {
     cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
       cart { ...CartFields }
       userErrors { field message code }
@@ -96,7 +96,7 @@ export const CART_DISCOUNT_CODES_UPDATE = /* GraphQL */ `
 
 export const CART_BUYER_IDENTITY_UPDATE = /* GraphQL */ `
   ${CART_FRAGMENT}
-  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+  mutation CartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!, $language: LanguageCode) @inContext(language: $language) {
     cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
       cart { ...CartFields }
       userErrors { field message code }

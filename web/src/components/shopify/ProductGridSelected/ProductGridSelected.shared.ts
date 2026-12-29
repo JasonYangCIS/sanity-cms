@@ -15,8 +15,8 @@ export function extractSelectedHandles(handles?: SelectedHandle[] | null): strin
  * SWR fallback with the SAME string, so production renders straight from the
  * fallback with no client fetch. Returns null (SWR "no-op") when empty.
  */
-export function selectedProductsKey(rawHandles: string[]): string | null {
+export function selectedProductsKey(rawHandles: string[], locale: string): string | null {
   return rawHandles.length > 0
-    ? `/api/products?handles=${rawHandles.map(encodeURIComponent).join(",")}`
+    ? `/api/products?handles=${rawHandles.map(encodeURIComponent).join(",")}&locale=${locale}`
     : null;
 }

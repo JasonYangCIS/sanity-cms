@@ -102,7 +102,7 @@ describe("CompareCardsClient", () => {
     fireEvent.click(screen.getByText("Trail").closest("button")!);
 
     await waitFor(() => expect(screen.getByText("Trail Shoe")).toBeTruthy());
-    expect(global.fetch).toHaveBeenCalledWith("/api/products?handle=trail-shoe");
+    expect(global.fetch).toHaveBeenCalledWith("/api/products?handle=trail-shoe&locale=en");
   });
 
   it("lets the shopper pick a variant and updates the price", async () => {

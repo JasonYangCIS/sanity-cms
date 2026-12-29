@@ -36,7 +36,7 @@ export const PRODUCT_FRAGMENT = /* GraphQL */ `
 
 export const GET_PRODUCT_BY_HANDLE = /* GraphQL */ `
   ${PRODUCT_FRAGMENT}
-  query GetProductByHandle($handle: String!) {
+  query GetProductByHandle($handle: String!, $language: LanguageCode) @inContext(language: $language) {
     product(handle: $handle) { ...ProductFields }
   }
 `;
@@ -47,7 +47,7 @@ export const GET_PRODUCT_BY_HANDLE = /* GraphQL */ `
 // apply would render non-functional checkboxes.
 export const LIST_PRODUCTS = /* GraphQL */ `
   ${PRODUCT_FRAGMENT}
-  query ListProducts($first: Int!, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
+  query ListProducts($first: Int!, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean, $language: LanguageCode) @inContext(language: $language) {
     products(first: $first, query: $query, sortKey: $sortKey, reverse: $reverse) {
       edges { node { ...ProductFields } }
     }

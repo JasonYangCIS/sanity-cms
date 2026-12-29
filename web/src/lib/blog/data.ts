@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { stegaClean } from "next-sanity";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
@@ -72,35 +73,35 @@ function toPost(row: Row): BlogPost {
   };
 }
 
-async function listAllPosts(): Promise<BlogPost[]> {
+async function listAllPosts(locale: Locale): Promise<BlogPost[]> {
   "use cache";
-  const { data } = await sanityFetch({ query: BLOG_POSTS_QUERY });
+  const { data } = await sanityFetch({ query: BLOG_POSTS_QUERY, params: { locale } });
   return stegaClean(data).map(toPost);
 }
 
-export async function listBlogCategories(): Promise<BlogCategory[]> {
+export async function listBlogCategories(locale: Locale): Promise<BlogCategory[]> {
   "use cache";
-  const { data } = await sanityFetch({ query: BLOG_CATEGORIES_QUERY });
+  const { data } = await sanityFetch({ query: BLOG_CATEGORIES_QUERY, params: { locale } });
   return stegaClean(data).map(toCategory);
 }
 
-export async function getBlogCategoryBySlug(slug: string) {
-  return (await listBlogCategories()).find((category) => category.slug === slug) ?? null;
+export async function getBlogCategoryBySlug(slug: string, locale: Locale) {
+  return (await listBlogCategories(locale)).find((category) => category.slug === slug) ?? null;
 }
 
 /** Posts that may appear in listings, feeds and the sitemap. */
-export async function listIndexablePosts() {
-  return (await listAllPosts()).filter((post) => !post.noIndex);
+export async function listIndexablePosts(locale: Locale) {
+  return (await listAllPosts(locale)).filter((post) => !post.noIndex);
 }
 
-export async function listBlogTags() {
-  const tags = new Set((await listIndexablePosts()).flatMap((post) => post.tags));
+export async function listBlogTags(locale: Locale) {
+  const tags = new Set((await listIndexablePosts(locale)).flatMap((post) => post.tags));
   return [...tags].sort((a, b) => a.localeCompare(b));
 }
 
-export async function listPublishedBlogPosts(filters: BlogListFilters = {}): Promise<BlogListing> {
+export async function listPublishedBlogPosts(locale: Locale, filters: BlogListFilters = {}): Promise<BlogListing> {
   const { category, tag, page, pageSize } = normalizeBlogFilters(filters);
-  const posts = (await listIndexablePosts())
+  const posts = (await listIndexablePosts(locale))
     .filter((post) => !category || post.categories.some((c) => c.slug === category))
     .filter((post) => !tag || post.tags.some((t) => slugifyTag(t) === tag));
   const { items, ...pagination } = paginate(posts, page, pageSize);
@@ -109,11 +110,12 @@ export async function listPublishedBlogPosts(filters: BlogListFilters = {}): Pro
 
 export async function getBlogPostBySlug(
   slug: string,
+  locale: Locale,
 ): Promise<{ post: BlogPost; body: BlogBody } | null> {
   "use cache";
   const [posts, result] = await Promise.all([
-    listAllPosts(),
-    sanityFetch({ query: BLOG_POST_DETAIL_QUERY, params: { slug } }),
+    listAllPosts(locale),
+    sanityFetch({ query: BLOG_POST_DETAIL_QUERY, params: { slug, locale } }),
   ]);
   const data = stegaClean(result.data);
   const summary = posts.find((post) => post.slug === slug);
@@ -136,9 +138,9 @@ export async function getBlogPostBySlug(
   };
 }
 
-export async function listRelatedBlogPosts(post: BlogPost, limit = 3) {
+export async function listRelatedBlogPosts(post: BlogPost, locale: Locale, limit = 3) {
   const categories = new Set(post.categories.map((c) => c.slug));
-  return (await listIndexablePosts())
+  return (await listIndexablePosts(locale))
     .filter((other) => other.id !== post.id)
     .filter(
       (other) =>

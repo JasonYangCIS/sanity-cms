@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useEffect, useRef } from "react";
 import useSWR from "swr";
 import ProductCard from "@/components/shopify/ProductCard/ProductCard";
@@ -18,7 +19,8 @@ export default function ProductGridSelectedClient({
   heading,
 }: ProductGridSelectedProps) {
   const rawHandles = extractSelectedHandles(handles);
-  const key = selectedProductsKey(rawHandles);
+  const { t, locale } = useI18n();
+  const key = selectedProductsKey(rawHandles, locale);
 
   // The server provides an SWR fallback, so the client only fetches when the key changes.
   const listRef = useRef<HTMLUListElement>(null);
@@ -58,22 +60,22 @@ export default function ProductGridSelectedClient({
           <div className={styles.headingRule} />
           {!isLoading && !error && (
             <span className="t-eyebrow">
-              {found.length} artifact{found.length !== 1 ? "s" : ""}
+              {t.grid.count(found.length)}
             </span>
           )}
         </div>
       )}
 
       {isLoading && (
-        <p className={`t-mono ${styles.scanText}`}>Scanning sector...</p>
+        <p className={`t-mono ${styles.scanText}`}>{t.common.scanning}</p>
       )}
 
       {!isLoading && error && (
-        <p className={`t-mono ${styles.scanText}`}>⌁ Failed to load artifacts</p>
+        <p className={`t-mono ${styles.scanText}`}>{t.grid.failed}</p>
       )}
 
       {!isLoading && !error && rawHandles.length === 0 && (
-        <p className={`t-mono ${styles.scanText}`}>⌁ No artifacts selected</p>
+        <p className={`t-mono ${styles.scanText}`}>{t.grid.noneSelected}</p>
       )}
 
       {!isLoading && !error && rawHandles.length > 0 && results.length > 0 && (
@@ -97,7 +99,7 @@ export default function ProductGridSelectedClient({
                 style={{ "--delay": `${i * 70}ms` } as React.CSSProperties}
               >
                 <span className={`t-mono ${styles.notFoundLabel}`}>
-                  {fetchError ? `⌁ ${handle} unavailable` : `⌁ ${handle} not found`}
+                  {fetchError ? t.grid.unavailable(handle) : t.grid.missing(handle)}
                 </span>
               </li>
             )

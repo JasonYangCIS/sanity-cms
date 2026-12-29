@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { DEFAULT_LOCALE, isLocale, stripLocale } from "@/i18n/config";
 
 /** Security headers for every page. */
 
@@ -17,8 +18,28 @@ const CSP = [
   "form-action 'self' https://*.myshopify.com https://shopify.com https://shop.app",
 ].join("; ");
 
-export function proxy() {
-  const res = NextResponse.next();
+/**
+ * Pages live under app/[locale]. English addresses have no prefix, so they are
+ * rewritten to /en, and a typed /en address is redirected to the short form.
+ */
+function route(req: NextRequest): NextResponse {
+  const { pathname } = req.nextUrl;
+  // API routes and files (llms.txt, sitemap.xml, post.md, images) are not localized here.
+  if (pathname.startsWith("/api/") || /\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
+  const prefix = pathname.split("/")[1];
+  if (prefix === DEFAULT_LOCALE) {
+    const url = req.nextUrl.clone();
+    url.pathname = stripLocale(pathname);
+    return NextResponse.redirect(url, 308);
+  }
+  if (isLocale(prefix)) return NextResponse.next();
+  const url = req.nextUrl.clone();
+  url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
+  return NextResponse.rewrite(url);
+}
+
+export function proxy(req: NextRequest) {
+  const res = route(req);
   res.headers.set("Content-Security-Policy", CSP);
   res.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   res.headers.set("X-Content-Type-Options", "nosniff");

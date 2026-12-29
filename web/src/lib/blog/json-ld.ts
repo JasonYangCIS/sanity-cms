@@ -1,8 +1,11 @@
+import { DEFAULT_LOCALE, INTL_LOCALES, localePath, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import type { BlogCategory, BlogListing, BlogPost } from "@/types/blog.types";
 
 interface BlogJsonLdOptions {
   origin: string;
   post: BlogPost;
+  locale?: Locale;
 }
 
 interface BlogListingJsonLdOptions {
@@ -12,6 +15,7 @@ interface BlogListingJsonLdOptions {
   description: string;
   listing: BlogListing;
   category?: BlogCategory | null;
+  locale?: Locale;
 }
 
 function absoluteUrl(origin: string, value: string): string {
@@ -65,12 +69,14 @@ function citationObjects(origin: string, post: BlogPost) {
   return citations.length ? citations : undefined;
 }
 
-export function createBlogJsonLd({ origin, post }: BlogJsonLdOptions) {
-  const blogUrl = absoluteUrl(origin, "/blog");
-  const articleUrl = absoluteUrl(origin, post.canonicalUrl ?? `/blog/${encodeURIComponent(post.slug)}`);
+export function createBlogJsonLd({ origin, post, locale = DEFAULT_LOCALE }: BlogJsonLdOptions) {
+  const t = getDictionary(locale);
+  const url = (path: string) => absoluteUrl(origin, localePath(locale, path));
+  const blogUrl = url("/blog");
+  const articleUrl = url(post.canonicalUrl ?? `/blog/${encodeURIComponent(post.slug)}`);
   const category = post.categories[0] ?? null;
   const categoryUrl = category
-    ? absoluteUrl(origin, `/blog/category/${encodeURIComponent(category.slug)}`)
+    ? url(`/blog/category/${encodeURIComponent(category.slug)}`)
     : null;
   const topics = [post.focusKeyword, ...post.tags]
     .filter((topic): topic is string => Boolean(topic))
@@ -83,8 +89,8 @@ export function createBlogJsonLd({ origin, post }: BlogJsonLdOptions) {
     description: post.seoDescription ?? post.excerpt ?? undefined,
     url: articleUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
-    isPartOf: { "@type": "Blog", "@id": `${blogUrl}#blog`, name: "Builder Shop Blog", url: blogUrl },
-    inLanguage: "en-US",
+    isPartOf: { "@type": "Blog", "@id": `${blogUrl}#blog`, name: t.blog.heading, url: blogUrl },
+    inLanguage: INTL_LOCALES[locale],
     datePublished: post.publishedAt ?? undefined,
     dateModified: post.updatedAt ?? post.publishedAt ?? undefined,
     image: imageObject(post),
@@ -98,8 +104,8 @@ export function createBlogJsonLd({ origin, post }: BlogJsonLdOptions) {
     timeRequired: post.readingTimeMinutes ? `PT${post.readingTimeMinutes}M` : undefined,
   };
   const breadcrumbItems = [
-    { name: "Home", item: absoluteUrl(origin, "/") },
-    { name: "Blog", item: blogUrl },
+    { name: t.common.home, item: url("/") },
+    { name: t.blog.title, item: blogUrl },
     ...(category && categoryUrl ? [{ name: category.name, item: categoryUrl }] : []),
     { name: post.title, item: articleUrl },
   ];
@@ -136,9 +142,12 @@ export function createBlogListingJsonLd({
   description,
   listing,
   category,
+  locale = DEFAULT_LOCALE,
 }: BlogListingJsonLdOptions) {
-  const pageUrl = absoluteUrl(origin, pathname);
-  const blogUrl = absoluteUrl(origin, "/blog");
+  const t = getDictionary(locale);
+  const localized = (path: string) => absoluteUrl(origin, localePath(locale, path));
+  const pageUrl = localized(pathname);
+  const blogUrl = localized("/blog");
   const startPosition = (listing.page - 1) * listing.pageSize;
   const collection = {
     "@context": "https://schema.org",
@@ -147,8 +156,8 @@ export function createBlogListingJsonLd({
     url: pageUrl,
     name: title,
     description,
-    inLanguage: "en-US",
-    isPartOf: { "@type": "Blog", "@id": `${blogUrl}#blog`, name: "Builder Shop Blog", url: blogUrl },
+    inLanguage: INTL_LOCALES[locale],
+    isPartOf: { "@type": "Blog", "@id": `${blogUrl}#blog`, name: t.blog.heading, url: blogUrl },
     mainEntity: {
       "@type": "ItemList",
       "@id": `${pageUrl}#articles`,
@@ -156,7 +165,7 @@ export function createBlogListingJsonLd({
       numberOfItems: listing.total,
       itemListOrder: "https://schema.org/ItemListOrderDescending",
       itemListElement: listing.posts.map((post, index) => {
-        const url = absoluteUrl(origin, `/blog/${encodeURIComponent(post.slug)}`);
+        const url = localized(`/blog/${encodeURIComponent(post.slug)}`);
         return {
           "@type": "ListItem",
           position: startPosition + index + 1,
@@ -177,8 +186,8 @@ export function createBlogListingJsonLd({
     },
   };
   const breadcrumbItems = [
-    { name: "Home", item: absoluteUrl(origin, "/") },
-    { name: "Blog", item: blogUrl },
+    { name: t.common.home, item: localized("/") },
+    { name: t.blog.title, item: blogUrl },
     ...(category ? [{ name: category.name, item: pageUrl }] : []),
   ];
   const breadcrumbs = {

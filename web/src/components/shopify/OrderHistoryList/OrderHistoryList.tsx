@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import useSWR from "swr";
 import { formatDate, formatMoney } from "@/utils/date";
 import styles from "./OrderHistoryList.module.scss";
@@ -21,15 +22,16 @@ const fetcher = async (url: string) => {
 
 export default function OrderHistoryList() {
   const { data, isLoading } = useSWR("/api/customer?orders=1", fetcher);
+  const { t, intl } = useI18n();
 
   if (isLoading) {
-    return <p className={`t-mono ${styles.scanText}`}>Loading transmissions...</p>;
+    return <p className={`t-mono ${styles.scanText}`}>{t.account.loading}</p>;
   }
   if (data?.unauthenticated) {
-    return <p className={`t-mono ${styles.authText}`}>Authentication required.</p>;
+    return <p className={`t-mono ${styles.authText}`}>{t.account.authRequired}</p>;
   }
   if (!data?.orders.length) {
-    return <p className={`t-mono ${styles.scanText}`}>⌁ No transmissions logged</p>;
+    return <p className={`t-mono ${styles.scanText}`}>{t.account.noOrders}</p>;
   }
 
   return (
@@ -38,14 +40,14 @@ export default function OrderHistoryList() {
         <li key={o.id} className={`p-4 ${styles.row}`}>
           <div className="flex items-center justify-between gap-4">
             <span className={`t-display ${styles.orderName}`}>{o.name}</span>
-            <span className={`t-mono ${styles.orderDate}`}>{formatDate(o.processedAt)}</span>
+            <span className={`t-mono ${styles.orderDate}`}>{formatDate(o.processedAt, intl)}</span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-4">
             <span className={`t-mono ${styles.orderStatus}`}>
-              {o.financialStatus ?? "—"} · {o.fulfillmentStatus ?? "Pending"}
+              {o.financialStatus ?? "—"} · {o.fulfillmentStatus ?? t.account.pending}
             </span>
             <span className={`t-display ${styles.orderAmount}`}>
-              {formatMoney(o.totalPrice.amount, o.totalPrice.currencyCode)}
+              {formatMoney(o.totalPrice.amount, o.totalPrice.currencyCode, intl)}
             </span>
           </div>
         </li>

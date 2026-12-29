@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Input, Label } from "@jasonyangcis/core-ui";
 import type { ProductFacet, ProductSortOption } from "@/lib/shopify/types";
 import styles from "./ProductGrid.module.scss";
@@ -26,23 +27,24 @@ export default function ProductGridControls({
   activeFilters,
   onToggleFilter,
 }: ProductGridControlsProps) {
+  const { t } = useI18n();
   return (
     <div className={`flex flex-col gap-4 ${styles.controls}`}>
       <div className="flex flex-wrap items-end gap-4">
         {showSearch && (
           <div className="flex flex-col gap-2">
-            <Label htmlFor="product-grid-search">Search</Label>
+            <Label htmlFor="product-grid-search">{t.grid.search}</Label>
             <Input
               id="product-grid-search"
               type="search"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search products"
+              placeholder={t.grid.searchPlaceholder}
             />
           </div>
         )}
         <div className="flex flex-col gap-2">
-          <Label htmlFor="product-grid-sort">Sort by</Label>
+          <Label htmlFor="product-grid-sort">{t.grid.sortBy}</Label>
           <select
             id="product-grid-sort"
             value={sortValue}
@@ -51,7 +53,7 @@ export default function ProductGridControls({
           >
             {sortOptions.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {t.grid.sort[option.id] ?? option.label}
               </option>
             ))}
           </select>

@@ -177,129 +177,6 @@ export type HeroSection = {
   };
 };
 
-export type Page = {
-  _id: string;
-  _type: "page";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  seoDescription?: string;
-  sections?: Array<
-    | ({
-        _key: string;
-      } & HeroSection)
-    | ({
-        _key: string;
-      } & ProductGridSection)
-    | ({
-        _key: string;
-      } & SelectedProductsSection)
-    | ({
-        _key: string;
-      } & CompareCardsSection)
-    | ({
-        _key: string;
-      } & FaqSection)
-    | ({
-        _key: string;
-      } & RichTextSection)
-    | ({
-        _key: string;
-      } & SigilForgeSection)
-  >;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type CollectionPage = {
-  _id: string;
-  _type: "collectionPage";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  handle?: string;
-  seoDescription?: string;
-  sections?: Array<
-    | ({
-        _key: string;
-      } & HeroSection)
-    | ({
-        _key: string;
-      } & ProductGridSection)
-    | ({
-        _key: string;
-      } & SelectedProductsSection)
-    | ({
-        _key: string;
-      } & CompareCardsSection)
-    | ({
-        _key: string;
-      } & FaqSection)
-    | ({
-        _key: string;
-      } & RichTextSection)
-    | ({
-        _key: string;
-      } & SigilForgeSection)
-  >;
-};
-
-export type ProductPage = {
-  _id: string;
-  _type: "productPage";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  handle?: string;
-  sections?: Array<
-    | ({
-        _key: string;
-      } & HeroSection)
-    | ({
-        _key: string;
-      } & ProductGridSection)
-    | ({
-        _key: string;
-      } & SelectedProductsSection)
-    | ({
-        _key: string;
-      } & CompareCardsSection)
-    | ({
-        _key: string;
-      } & FaqSection)
-    | ({
-        _key: string;
-      } & RichTextSection)
-    | ({
-        _key: string;
-      } & SigilForgeSection)
-  >;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
 export type EditorialProfile = {
   _id: string;
   _type: "editorialProfile";
@@ -345,6 +222,250 @@ export type Category = {
   description?: string;
   seoTitle?: string;
   seoDescription?: string;
+  titleTranslations?: InternationalizedArrayString;
+  descriptionTranslations?: InternationalizedArrayText;
+};
+
+export type InternationalizedArrayText = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayTextValue
+>;
+
+export type InternationalizedArrayString = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayStringValue
+>;
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
+export type InternationalizedArrayTextValue = {
+  _type: "internationalizedArrayTextValue";
+  value?: string;
+  language?: string;
+};
+
+export type InternationalizedArrayStringValue = {
+  _type: "internationalizedArrayStringValue";
+  value?: string;
+  language?: string;
+};
+
+export type TranslationMetadata = {
+  _id: string;
+  _type: "translation.metadata";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  translations?: InternationalizedArrayReference;
+  schemaTypes?: Array<string>;
+};
+
+export type InternationalizedArrayReference = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayReferenceValue
+>;
+
+export type PostReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "post";
+};
+
+export type PageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "page";
+};
+
+export type ProductPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "productPage";
+};
+
+export type CollectionPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "collectionPage";
+};
+
+export type InternationalizedArrayReferenceValue = {
+  _type: "internationalizedArrayReferenceValue";
+  value?:
+    | PostReference
+    | PageReference
+    | ProductPageReference
+    | CollectionPageReference;
+  language?: string;
+};
+
+export type CollectionPage = {
+  _id: string;
+  _type: "collectionPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title?: string;
+  handle?: string;
+  seoDescription?: string;
+  sections?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
+      } & ProductGridSection)
+    | ({
+        _key: string;
+      } & SelectedProductsSection)
+    | ({
+        _key: string;
+      } & CompareCardsSection)
+    | ({
+        _key: string;
+      } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
+  >;
+};
+
+export type ProductPage = {
+  _id: string;
+  _type: "productPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title?: string;
+  handle?: string;
+  sections?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
+      } & ProductGridSection)
+    | ({
+        _key: string;
+      } & SelectedProductsSection)
+    | ({
+        _key: string;
+      } & CompareCardsSection)
+    | ({
+        _key: string;
+      } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
+  >;
+};
+
+export type Page = {
+  _id: string;
+  _type: "page";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title?: string;
+  slug?: Slug;
+  seoDescription?: string;
+  sections?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
+      } & ProductGridSection)
+    | ({
+        _key: string;
+      } & SelectedProductsSection)
+    | ({
+        _key: string;
+      } & CompareCardsSection)
+    | ({
+        _key: string;
+      } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
+  >;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type AuthorReference = {
@@ -361,19 +482,13 @@ export type CategoryReference = {
   [internalGroqTypeReferenceTo]?: "category";
 };
 
-export type PostReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "post";
-};
-
 export type Post = {
   _id: string;
   _type: "post";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  language?: string;
   title?: string;
   slug?: Slug;
   excerpt?: string;
@@ -487,44 +602,8 @@ export type Author = {
     _type: "image";
   };
   profileUrl?: string;
-};
-
-export type SanityReleaseMetadata = {
-  _type: "sanity.releaseMetadata";
-  title?: string;
-  description?: string;
-  releaseType?: "asap" | "scheduled" | "undecided";
-  intendedPublishAt?: string;
-  cardinality?: "many" | "one";
-};
-
-export type SystemRelease = {
-  _id: string;
-  _type: "system.release";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  state?:
-    | "active"
-    | "archiving"
-    | "unarchiving"
-    | "archived"
-    | "published"
-    | "publishing"
-    | "scheduled"
-    | "scheduling";
-  error?: {
-    message?: string;
-  };
-  publishAt?: string;
-  publishedAt?: string;
-  metadata?: SanityReleaseMetadata;
-  finalDocumentStates?: Array<{
-    id?: string;
-    _key: string;
-  }>;
-  userId?: string;
+  roleTranslations?: InternationalizedArrayString;
+  bioTranslations?: InternationalizedArrayText;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -637,21 +716,31 @@ export type AllSanitySchemaTypes =
   | SigilForgeSection
   | RichTextSection
   | HeroSection
-  | Page
-  | Slug
-  | CollectionPage
-  | ProductPage
-  | SanityImageCrop
-  | SanityImageHotspot
   | EditorialProfile
   | Category
-  | AuthorReference
-  | CategoryReference
-  | PostReference
-  | Post
-  | Author
+  | InternationalizedArrayText
+  | InternationalizedArrayString
+  | Slug
   | SanityReleaseMetadata
   | SystemRelease
+  | InternationalizedArrayTextValue
+  | InternationalizedArrayStringValue
+  | TranslationMetadata
+  | InternationalizedArrayReference
+  | PostReference
+  | PageReference
+  | ProductPageReference
+  | CollectionPageReference
+  | InternationalizedArrayReferenceValue
+  | CollectionPage
+  | ProductPage
+  | Page
+  | SanityImageCrop
+  | SanityImageHotspot
+  | AuthorReference
+  | CategoryReference
+  | Post
+  | Author
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -663,7 +752,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/lib/blog-queries.ts
 // Variable: BLOG_POSTS_QUERY
-// Query: *[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, updatedAt) desc){    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,    "featuredImage": featuredImage{      alt, "url": asset->url,      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height    },    "author": author->{      _id, name, "slug": slug.current, schemaType, bio, profileUrl,      "avatar": avatar{ alt, "url": asset->url }    },    "categories": categories[]->{ _id, title, "slug": slug.current, description },    "relatedPostIds": relatedPosts[]._ref  }
+// Query: *[_type == "post" && defined(slug.current) && (    coalesce(language, "en") == $locale ||    (coalesce(language, "en") == "en" &&      !(slug.current in *[_type == "post" && language == $locale].slug.current))  )] | order(coalesce(publishedAt, updatedAt) desc){    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,    "featuredImage": featuredImage{      alt, "url": asset->url,      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height    },    "author": author->{      _id, name, "slug": slug.current, schemaType, profileUrl,      "bio": coalesce(bioTranslations[language == $locale][0].value, bio),      "avatar": avatar{ alt, "url": asset->url }    },    "categories": categories[]->{      _id, "slug": slug.current,      "title": coalesce(titleTranslations[language == $locale][0].value, title),      "description": coalesce(descriptionTranslations[language == $locale][0].value, description)    },    "relatedPostIds": relatedPosts[]._ref  }
 export type BLOG_POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -691,8 +780,8 @@ export type BLOG_POSTS_QUERY_RESULT = Array<{
     name: string | null;
     slug: string | null;
     schemaType: "Organization" | "Person" | null;
-    bio: string | null;
     profileUrl: string | null;
+    bio: string | null;
     avatar: {
       alt: string | null;
       url: string | null;
@@ -700,8 +789,8 @@ export type BLOG_POSTS_QUERY_RESULT = Array<{
   } | null;
   categories: Array<{
     _id: string;
-    title: string | null;
     slug: string | null;
+    title: string | null;
     description: string | null;
   }> | null;
   relatedPostIds: Array<string> | null;
@@ -709,7 +798,7 @@ export type BLOG_POSTS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/lib/blog-queries.ts
 // Variable: BLOG_POST_DETAIL_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0]{ body, citations }
+// Query: coalesce(    *[_type == "post" && slug.current == $slug && language == $locale][0],    *[_type == "post" && slug.current == $slug && coalesce(language, "en") == "en"][0]  ){ body, citations }
 export type BLOG_POST_DETAIL_QUERY_RESULT = {
   body: Array<
     | ({
@@ -753,17 +842,17 @@ export type BLOG_POST_DETAIL_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/blog-queries.ts
 // Variable: BLOG_CATEGORIES_QUERY
-// Query: *[_type == "category" && defined(slug.current)] | order(title asc){    _id, title, "slug": slug.current, description  }
+// Query: *[_type == "category" && defined(slug.current)] | order(title asc){    _id, "slug": slug.current,    "title": coalesce(titleTranslations[language == $locale][0].value, title),    "description": coalesce(descriptionTranslations[language == $locale][0].value, description)  }
 export type BLOG_CATEGORIES_QUERY_RESULT = Array<{
   _id: string;
-  title: string | null;
   slug: string;
+  title: string | null;
   description: string | null;
 }>;
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PRODUCT_PAGE_QUERY
-// Query: *[_type == "productPage" && handle == $handle][0]{   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "productPage" && handle == $handle && language == $locale][0],    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
 export type PRODUCT_PAGE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -897,7 +986,7 @@ export type PRODUCT_PAGE_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: COLLECTION_PAGE_QUERY
-// Query: *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "collectionPage" && handle == $handle && language == $locale][0],    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
 export type COLLECTION_PAGE_QUERY_RESULT = {
   title: string | null;
   seoDescription: string | null;
@@ -1033,14 +1122,14 @@ export type COLLECTION_PAGE_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: COLLECTION_PAGES_QUERY
-// Query: *[_type == "collectionPage" && defined(handle)]{ handle }
+// Query: *[_type == "collectionPage" && defined(handle) && coalesce(language, "en") == "en"]{ handle }
 export type COLLECTION_PAGES_QUERY_RESULT = Array<{
   handle: string;
 }>;
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug][0]{ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: coalesce(    *[_type == "page" && slug.current == $slug && language == $locale][0],    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]  ){ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
 export type PAGE_QUERY_RESULT = {
   title: string | null;
   seoDescription: string | null;
@@ -1176,7 +1265,7 @@ export type PAGE_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PAGE_SLUGS_QUERY
-// Query: *[_type == "page" && defined(slug.current)]{ "slug": slug.current }
+// Query: *[_type == "page" && defined(slug.current) && coalesce(language, "en") == "en"]{ "slug": slug.current }
 export type PAGE_SLUGS_QUERY_RESULT = Array<{
   slug: string;
 }>;
@@ -1184,14 +1273,14 @@ export type PAGE_SLUGS_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, updatedAt) desc){\n    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,\n    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,\n    "featuredImage": featuredImage{\n      alt, "url": asset->url,\n      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n    },\n    "author": author->{\n      _id, name, "slug": slug.current, schemaType, bio, profileUrl,\n      "avatar": avatar{ alt, "url": asset->url }\n    },\n    "categories": categories[]->{ _id, title, "slug": slug.current, description },\n    "relatedPostIds": relatedPosts[]._ref\n  }\n': BLOG_POSTS_QUERY_RESULT;
-    '\n  *[_type == "post" && slug.current == $slug][0]{ body, citations }\n': BLOG_POST_DETAIL_QUERY_RESULT;
-    '\n  *[_type == "category" && defined(slug.current)] | order(title asc){\n    _id, title, "slug": slug.current, description\n  }\n': BLOG_CATEGORIES_QUERY_RESULT;
-    '\n  *[_type == "productPage" && handle == $handle][0]{ \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
-    '\n  *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
-    '\n  *[_type == "collectionPage" && defined(handle)]{ handle }\n': COLLECTION_PAGES_QUERY_RESULT;
-    '\n  *[_type == "page" && slug.current == $slug][0]{ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PAGE_QUERY_RESULT;
-    '\n  *[_type == "page" && defined(slug.current)]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
+    '\n  *[_type == "post" && defined(slug.current) && (\n    coalesce(language, "en") == $locale ||\n    (coalesce(language, "en") == "en" &&\n      !(slug.current in *[_type == "post" && language == $locale].slug.current))\n  )] | order(coalesce(publishedAt, updatedAt) desc){\n    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,\n    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,\n    "featuredImage": featuredImage{\n      alt, "url": asset->url,\n      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n    },\n    "author": author->{\n      _id, name, "slug": slug.current, schemaType, profileUrl,\n      "bio": coalesce(bioTranslations[language == $locale][0].value, bio),\n      "avatar": avatar{ alt, "url": asset->url }\n    },\n    "categories": categories[]->{\n      _id, "slug": slug.current,\n      "title": coalesce(titleTranslations[language == $locale][0].value, title),\n      "description": coalesce(descriptionTranslations[language == $locale][0].value, description)\n    },\n    "relatedPostIds": relatedPosts[]._ref\n  }\n': BLOG_POSTS_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "post" && slug.current == $slug && language == $locale][0],\n    *[_type == "post" && slug.current == $slug && coalesce(language, "en") == "en"][0]\n  ){ body, citations }\n': BLOG_POST_DETAIL_QUERY_RESULT;
+    '\n  *[_type == "category" && defined(slug.current)] | order(title asc){\n    _id, "slug": slug.current,\n    "title": coalesce(titleTranslations[language == $locale][0].value, title),\n    "description": coalesce(descriptionTranslations[language == $locale][0].value, description)\n  }\n': BLOG_CATEGORIES_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "productPage" && handle == $handle && language == $locale][0],\n    *[_type == "productPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "collectionPage" && handle == $handle && language == $locale][0],\n    *[_type == "collectionPage" && handle == $handle && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
+    '\n  *[_type == "collectionPage" && defined(handle) && coalesce(language, "en") == "en"]{ handle }\n': COLLECTION_PAGES_QUERY_RESULT;
+    '\n  coalesce(\n    *[_type == "page" && slug.current == $slug && language == $locale][0],\n    *[_type == "page" && slug.current == $slug && coalesce(language, "en") == "en"][0]\n  ){ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PAGE_QUERY_RESULT;
+    '\n  *[_type == "page" && defined(slug.current) && coalesce(language, "en") == "en"]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

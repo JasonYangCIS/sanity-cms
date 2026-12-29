@@ -8,6 +8,7 @@ export interface ProductGridKeyOptions extends ProductGridProps {
   search?: string | null;
   sort?: string | null;
   filters?: string[] | null;
+  locale: string;
 }
 
 /**
@@ -22,8 +23,10 @@ export function productGridKey({
   search,
   sort,
   filters,
+  locale,
 }: ProductGridKeyOptions): string {
   const params = new URLSearchParams();
+  params.set("locale", locale);
   if (collectionHandle) params.set("collection", collectionHandle);
   if (query) params.set("query", query);
   params.set("limit", String(limit));

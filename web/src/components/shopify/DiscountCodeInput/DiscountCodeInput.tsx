@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useState, useTransition } from "react";
 import { Button, Input, Label } from "@jasonyangcis/core-ui";
 import { useCart } from "@/lib/cart/useCart";
@@ -6,6 +7,7 @@ import styles from "./DiscountCodeInput.module.scss";
 
 export default function DiscountCodeInput() {
   const { cart, mutate } = useCart();
+  const { t, locale } = useI18n();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -15,7 +17,7 @@ export default function DiscountCodeInput() {
   function apply(newCodes: string[]) {
     setError(null);
     start(async () => {
-      const res = await fetch("/api/cart/discount", {
+      const res = await fetch(`/api/cart/discount?locale=${locale}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ discountCodes: newCodes }),
@@ -40,18 +42,18 @@ export default function DiscountCodeInput() {
       }}
       className="flex flex-col gap-2"
     >
-      <Label htmlFor="discount-code">Discount code</Label>
+      <Label htmlFor="discount-code">{t.cart.discount}</Label>
       <div className="flex gap-2">
         <Input
           id="discount-code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="ENTER CODE"
+          placeholder={t.cart.enterCode}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "discount-error" : undefined}
         />
         <Button type="submit" size="sm" disabled={pending || !code.trim()}>
-          Apply
+          {t.cart.apply}
         </Button>
       </div>
       {error && (
@@ -60,14 +62,14 @@ export default function DiscountCodeInput() {
         </p>
       )}
       {codes.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Applied codes">
+        <ul className="flex flex-wrap gap-2" aria-label={t.cart.appliedCodes}>
           {codes.map((c) => (
             <li key={c.code} className={`inline-flex items-center gap-2 t-mono ${styles.chip}`}>
               <span>{c.code}</span>
               <button
                 type="button"
                 onClick={() => apply(codes.filter((x) => x.code !== c.code).map((x) => x.code))}
-                aria-label={`Remove ${c.code}`}
+                aria-label={t.cart.removeCode(c.code)}
                 className={styles.chipRemove}
               >
                 ×

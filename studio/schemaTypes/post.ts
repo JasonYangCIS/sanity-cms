@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {isUniqueInLanguage, languageField} from './i18n'
 
 const strings = (name: string, title?: string) =>
   defineField({name, title, type: 'array', of: [defineArrayMember({type: 'string'})]})
@@ -13,6 +14,7 @@ export const post = defineType({
     {name: 'editorial'},
   ],
   fields: [
+    languageField,
     defineField({
       name: 'title',
       type: 'string',
@@ -24,7 +26,7 @@ export const post = defineType({
       name: 'slug',
       type: 'slug',
       group: 'content',
-      options: {source: 'title'},
+      options: {source: 'title', isUnique: isUniqueInLanguage},
       validation: (r) =>
         r.required().custom((slug) =>
           !slug?.current || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug.current)
@@ -80,7 +82,18 @@ export const post = defineType({
       name: 'relatedPosts',
       type: 'array',
       group: 'content',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'post'}]})],
+      of: [
+        defineArrayMember({
+          type: 'reference',
+          to: [{type: 'post'}],
+          options: {
+            filter: ({document}) => ({
+              filter: 'language == $language',
+              params: {language: document.language ?? 'en'},
+            }),
+          },
+        }),
+      ],
     }),
     defineField({name: 'publishedAt', type: 'datetime', group: 'content'}),
     defineField({name: 'updatedAt', type: 'datetime', group: 'content'}),
@@ -148,5 +161,12 @@ export const post = defineType({
     defineField({name: 'editorialPolicyVersion', type: 'string', group: 'editorial'}),
     defineField({name: 'lastReviewedAt', type: 'datetime', group: 'editorial'}),
   ],
-  preview: {select: {title: 'title', subtitle: 'slug.current', media: 'featuredImage'}},
+  preview: {
+    select: {title: 'title', slug: 'slug.current', language: 'language', media: 'featuredImage'},
+    prepare: ({title, slug, language, media}) => ({
+      title,
+      media,
+      subtitle: `${(language ?? 'en').toUpperCase()} · ${slug}`,
+    }),
+  },
 })

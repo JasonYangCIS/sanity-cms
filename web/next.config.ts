@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
   cacheLife: { default: sanity },
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/blog/:slug.md", destination: "/api/blog-markdown/:slug" }],
+      beforeFiles: [
+        { source: "/blog/:slug.md", destination: "/api/blog-markdown/en/:slug" },
+        { source: "/:locale(es|fr)/blog/:slug.md", destination: "/api/blog-markdown/:locale/:slug" },
+      ],
       afterFiles: [],
       fallback: [],
     };

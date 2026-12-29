@@ -22,5 +22,15 @@ export const author = defineType({
       fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string'})],
     }),
     defineField({name: 'profileUrl', type: 'url'}),
+    defineField({
+      name: 'roleTranslations',
+      title: 'Role translations',
+      type: 'internationalizedArrayString',
+    }),
+    defineField({
+      name: 'bioTranslations',
+      title: 'Bio translations',
+      type: 'internationalizedArrayText',
+    }),
   ],
 })

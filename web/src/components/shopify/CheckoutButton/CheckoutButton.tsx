@@ -1,9 +1,11 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { Button } from "@jasonyangcis/core-ui";
 import { useCart } from "@/lib/cart/useCart";
 
-export default function CheckoutButton({ label = "Proceed to checkout" }: { label?: string | null }) {
+export default function CheckoutButton({ label }: { label?: string | null }) {
   const { cart } = useCart();
+  const { t } = useI18n();
   const disabled = !cart || !cart.checkoutUrl || cart.totalQuantity === 0;
   return (
     <Button
@@ -14,7 +16,7 @@ export default function CheckoutButton({ label = "Proceed to checkout" }: { labe
       className="w-full"
       size="lg"
     >
-      {label ?? "Proceed to checkout"}
+      {label ?? t.cart.checkout}
     </Button>
   );
 }

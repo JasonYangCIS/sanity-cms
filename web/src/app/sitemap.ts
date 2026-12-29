@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from "@/i18n/config";
 import type { MetadataRoute } from "next";
 import { listProductHandles } from "@/lib/shopify/product";
 import { listCollectionPages, listPageSlugs } from "@/lib/pages";
@@ -6,13 +7,13 @@ import { listBlogCategories, listIndexablePosts } from "@/lib/blog/data";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.APP_ORIGIN ?? "http://localhost:3000";
   const [posts, categories, products, collections, pages] = await Promise.all([
-    listIndexablePosts(),
-    listBlogCategories(),
+    listIndexablePosts(DEFAULT_LOCALE),
+    listBlogCategories(DEFAULT_LOCALE),
     listProductHandles(),
     listCollectionPages(),
     listPageSlugs(),
   ]);
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: `${origin}/`, changeFrequency: "daily", priority: 1 },
     { url: `${origin}/blog`, changeFrequency: "daily", priority: 0.8 },
     ...pages
@@ -40,4 +41,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
   ];
+  // One entry per language, each listing the others as alternates.
+  return entries.flatMap((entry) => {
+    const path = new URL(entry.url).pathname;
+    const absolute = (locale: Locale) => `${origin}${localePath(locale, path)}`;
+    const languages = Object.fromEntries(LOCALES.map((l) => [l, absolute(l)]));
+    return LOCALES.map((locale) => ({ ...entry, url: absolute(locale), alternates: { languages } }));
+  });
 }

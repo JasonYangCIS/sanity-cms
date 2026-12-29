@@ -1,6 +1,7 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import Image from "next/image";
-import Link from "next/link";
+import LocaleLink from "@/components/i18n/LocaleLink";
 import QuantityStepper from "@/components/shopify/QuantityStepper/QuantityStepper";
 import { formatMoney } from "@/utils/date";
 import { useCart } from "@/lib/cart/useCart";
@@ -13,11 +14,12 @@ export interface CartLineItemProps {
 
 export default function CartLineItem({ line }: CartLineItemProps) {
   const { mutate } = useCart();
+  const { t, intl, locale } = useI18n();
   const merch = line.merchandise;
   const max = merch.quantityAvailable ?? 99;
 
   async function update(quantity: number) {
-    await fetch("/api/cart", {
+    await fetch(`/api/cart?locale=${locale}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "update", lineId: line.id, quantity }),
@@ -27,7 +29,7 @@ export default function CartLineItem({ line }: CartLineItemProps) {
   }
 
   async function remove() {
-    await fetch("/api/cart", {
+    await fetch(`/api/cart?locale=${locale}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "remove", lineId: line.id }),
@@ -51,21 +53,21 @@ export default function CartLineItem({ line }: CartLineItemProps) {
       </div>
 
       <div className="flex flex-1 flex-col gap-1">
-        <Link href={`/products/${merch.product.handle}`} className={`t-display ${styles.title}`}>
+        <LocaleLink href={`/products/${merch.product.handle}`} className={`t-display ${styles.title}`}>
           {merch.product.title}
-        </Link>
+        </LocaleLink>
         {merch.title !== "Default Title" && (
           <p className={`t-mono ${styles.variant}`}>{merch.title}</p>
         )}
         <div className="flex items-center justify-between gap-2 mt-2">
           <QuantityStepper value={line.quantity} max={max} onChange={update} />
           <span className={`t-display ${styles.amount}`}>
-            {formatMoney(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}
+            {formatMoney(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode, intl)}
           </span>
         </div>
       </div>
 
-      <button onClick={remove} aria-label="Remove item" className={styles.removeBtn}>
+      <button onClick={remove} aria-label={t.cart.remove} className={styles.removeBtn}>
         <TrashIcon />
       </button>
     </li>

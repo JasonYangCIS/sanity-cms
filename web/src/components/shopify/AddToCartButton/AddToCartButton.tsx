@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { useState, useTransition } from "react";
 import { Button } from "@jasonyangcis/core-ui";
 import { useCart } from "@/lib/cart/useCart";
@@ -13,6 +14,7 @@ export default function AddToCartButton({
   className,
 }: AddToCartButtonProps) {
   const { mutate } = useCart();
+  const { t, locale } = useI18n();
   const { setOpen } = useCartDrawer();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -22,14 +24,14 @@ export default function AddToCartButton({
   function handleClick() {
     setError(null);
     startTransition(async () => {
-      const res = await fetch("/api/cart", {
+      const res = await fetch(`/api/cart?locale=${locale}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "add", variantId, quantity }),
         credentials: "same-origin",
       });
       if (!res.ok) {
-        setError("Could not add to cart");
+        setError(t.cart.addFailed);
         return;
       }
       const json = (await res.json()) as { userErrors?: { message: string }[] };
@@ -46,10 +48,10 @@ export default function AddToCartButton({
     <div className={className}>
       <Button onClick={handleClick} disabled={disabled} aria-busy={pending} size="lg" className="w-full">
         {!availableForSale
-          ? "Artifact depleted"
+          ? t.product.depletedButton
           : pending
-            ? "Acquiring..."
-            : (label ?? "Acquire artifact")}
+            ? t.product.acquiring
+            : (label ?? t.product.acquire)}
       </Button>
       {error && (
         <p

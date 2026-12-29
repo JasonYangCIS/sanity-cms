@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 import * as React from "react";
 import { Button } from "@jasonyangcis/core-ui";
@@ -47,9 +48,10 @@ export function ControlPanel({
   setAutoSpin: (fn: (s: boolean) => boolean) => void;
   onRecenter: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <aside className={styles.sf__panel}>
-      <PanelBlock heading="⌁ Frequency">
+      <PanelBlock heading={t.sigil.frequency}>
         <div className={styles.sf__row}>
           {SF_FREQS.map((f) => (
             <OptionButton
@@ -63,7 +65,7 @@ export function ControlPanel({
         </div>
       </PanelBlock>
 
-      <PanelBlock heading="⌁ Hue band">
+      <PanelBlock heading={t.sigil.hueBand}>
         <div className={styles.sf__hues}>
           {SF_HUES.map((h) => (
             <HueSwatch
@@ -76,31 +78,31 @@ export function ControlPanel({
         </div>
       </PanelBlock>
 
-      <PanelBlock heading="⌁ Lattice">
+      <PanelBlock heading={t.sigil.lattice}>
         <div className={styles.sf__row}>
           {SF_GEOMETRIES.map((g) => (
             <OptionButton
               key={g.id}
               active={geometry === g.id}
               name={g.name}
-              meta={g.meta}
+              meta={g.meta.replace("faces", t.sigil.faces)}
               onClick={() => setGeometry(g.id)}
             />
           ))}
         </div>
       </PanelBlock>
 
-      <PanelBlock heading="⌁ Telemetry">
+      <PanelBlock heading={t.sigil.telemetry}>
         <div className={cn(styles.sf__telem, styles.tMono)}>
-          <TelemetryRow label="vertices" value={vertices} />
-          <TelemetryRow label="edges" value={edges} />
-          <TelemetryRow label="faces" value={faces} />
+          <TelemetryRow label={t.sigil.vertices} value={vertices} />
+          <TelemetryRow label={t.sigil.edges} value={edges} />
+          <TelemetryRow label={t.sigil.faces} value={faces} />
           <TelemetryRow
-            label="orbital ψ"
+            label={t.sigil.orbital}
             value={`${(pulse * 100).toFixed(0)}%`}
             color={hueObj.glow}
           />
-          <TelemetryRow label="particles" value={particleCount} />
+          <TelemetryRow label={t.sigil.particles} value={particleCount} />
         </div>
       </PanelBlock>
 
@@ -111,10 +113,10 @@ export function ControlPanel({
           variant={autoSpin ? "default" : "outline"}
           onClick={() => setAutoSpin((s) => !s)}
         >
-          {autoSpin ? "◉ Halt orbit" : "↻ Resume orbit"}
+          {autoSpin ? t.sigil.halt : t.sigil.resume}
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={onRecenter}>
-          ⌁ Recenter
+          {t.sigil.recenter}
         </Button>
       </div>
     </aside>

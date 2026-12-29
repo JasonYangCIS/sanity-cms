@@ -10,6 +10,23 @@ A Shopify storefront with content in Sanity.
 Shopify holds products, cart, checkout and customer accounts, read through its APIs.
 Sanity holds the blog, the pages, and the extra sections on product and collection pages.
 
+## Languages
+
+The site is in English, Spanish and French, switched from the globe icon in the header.
+English keeps unprefixed addresses; the others are under `/es` and `/fr`.
+
+- **Pages and posts** have one document per language. In the Studio, open a document and use
+  **Translations** to add a version. A translation keeps the English slug or handle. Where
+  one is missing, the English document is shown.
+- **Categories and authors** have translation fields on the same document.
+- **Interface text** is in `web/src/i18n/dictionaries.ts`.
+- **Product names and descriptions** come from Shopify and follow the translations set up there.
+- The design system page and the Sigil Forge's frequency, hue and shape names are English only.
+
+To add a language, update `studio/languages.ts` and `web/src/i18n/config.ts`, add its
+dictionary and FAQ heading (`web/src/lib/blog/portable-text.ts`), and add it to the
+markdown rewrite in `web/next.config.ts`.
+
 ## Run locally
 
 `web/` uses a private package from GitHub Packages, so installing needs `GITHUB_TOKEN`

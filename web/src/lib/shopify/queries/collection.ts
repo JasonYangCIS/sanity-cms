@@ -7,8 +7,9 @@ export const GET_COLLECTION = /* GraphQL */ `
     $first: Int!
     $sortKey: ProductCollectionSortKeys
     $reverse: Boolean
-    $filters: [ProductFilter!]
-  ) {
+    $filters: [ProductFilter!],
+    $language: LanguageCode
+  ) @inContext(language: $language) {
     collection(handle: $handle) {
       id
       handle
