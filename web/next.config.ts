@@ -1,8 +1,23 @@
 import type { NextConfig } from "next";
+import { sanity } from "next-sanity/live/cache-life";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  // Sanity Live handles revalidation, so cached entries can live long.
+  cacheLife: { default: sanity },
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/blog/:slug.md", destination: "/api/blog-markdown/:slug" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.sanity.io" },
+      { protocol: "https", hostname: "cdn.shopify.com" },
+    ],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

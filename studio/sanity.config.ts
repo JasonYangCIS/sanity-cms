@@ -8,7 +8,8 @@ export default defineConfig({
   title: 'sanity-cms',
 
   projectId: 'fpygimyg',
-  dataset: 'production',
+  // Override to preview a migration run: SANITY_STUDIO_DATASET=migration-test npm run dev
+  dataset: process.env.SANITY_STUDIO_DATASET || 'production',
 
   plugins: [structureTool(), visionTool()],
 

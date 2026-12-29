@@ -1,0 +1,16 @@
+{
+  "name": "builder-to-sanity",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "transform": "node scripts/transform.mjs",
+    "transform:site": "node scripts/transform-site.mjs",
+    "transform:pages": "node scripts/transform-pages.mjs"
+  },
+  "dependencies": {
+    "@portabletext/block-tools": "^6.0.11",
+    "@sanity/schema": "^7.1.0",
+    "jsdom": "^29.1.1"
+  }
+}
