@@ -9,17 +9,35 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@jasonyangcis/core-ui": "0.9.0",
+    "@portabletext/to-html": "^6.0.0",
+    "@radix-ui/react-dialog": "^1.3.8",
+    "@radix-ui/react-label": "^2.1.23",
+    "@radix-ui/react-slot": "^1.5.6",
+    "@sanity/image-url": "^2.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.469.0",
     "next": "16.5.3",
+    "next-sanity": "^13.6.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.17.4",
+    "server-only": "^0.0.1",
+    "swiper": "^14.1.0",
+    "swr": "^2.5.1",
+    "tailwind-merge": "^2.6.2",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sass": "^1.99.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
