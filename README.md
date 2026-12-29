@@ -1,98 +1,109 @@
 # sanity-cms
 
-A Shopify storefront with content in Sanity.
+A headless snowboard storefront: content in Sanity, commerce in Shopify, rendered with Next.js.
+
+- **Site:** https://sanity-cms-mauve.vercel.app
+- **Studio:** https://jasonyang-sanity-cms.sanity.studio
+
+## Features
+
+- **Commerce:** product and collection pages, search, sort and filters, cart, discount codes,
+  Shopify checkout, wishlist, customer sign-in and order history.
+- **Content:** blog with categories and tags, and pages built from reusable sections.
+- **Localization:** English, Spanish and French.
+- **Personalization:** page sections that change with the visitor.
+- **SEO:** metadata, hreflang, JSON-LD, sitemap, `llms.txt`, and a markdown copy of each post
+  (add `.md` to its address).
+
+## Tech stack
+
+| Area | Used |
+|---|---|
+| Frontend | Next.js 16 (App Router, Cache Components), React 19, TypeScript |
+| Styling | Tailwind CSS 4, SCSS modules, `@jasonyangcis/core-ui` |
+| Content | Sanity Studio 7, `next-sanity` with live updates, GROQ, TypeGen |
+| Commerce | Shopify Storefront and Customer Account APIs |
+| Testing | Vitest, Testing Library |
+| Hosting | Vercel (Node 24), Sanity-hosted Studio |
+
+## Layout
 
 | Folder | What it is |
 |---|---|
 | `web/` | Next.js storefront |
-| `studio/` | Sanity Studio (standalone) |
+| `studio/` | Sanity Studio and content schemas |
 
-Shopify holds products, cart, checkout and customer accounts, read through its APIs.
-Sanity holds the blog, the pages, and the extra sections on product and collection pages.
-
-## Languages
-
-The site is in English, Spanish and French, switched from the globe icon in the header.
-English keeps unprefixed addresses; the others are under `/es` and `/fr`.
-
-- **Pages and posts** have one document per language. In the Studio, open a document and use
-  **Translations** to add a version. A translation keeps the English slug or handle. Where
-  one is missing, the English document is shown.
-- **Categories and authors** have translation fields on the same document.
-- **Interface text** is in `web/src/i18n/dictionaries.ts`.
-- **Product names and descriptions** come from Shopify and follow the translations set up there.
-- The design system page and the Sigil Forge's frequency, hue and shape names are English only.
-
-To add a language, update `studio/languages.ts` and `web/src/i18n/config.ts`, add its
-dictionary and FAQ heading (`web/src/lib/blog/portable-text.ts`), and add it to the
-markdown rewrite in `web/next.config.ts`.
-
-## Personalization
-
-Sanity stores the variants; the site decides on the server which one each visitor sees.
-
-1. In the Studio, create an **Audience**. Every rule you fill in must be true: signed in or
-   out, order history, cart, first or returning visit, campaign link (`utm_campaign`),
-   country, date window.
-2. On a page, add a **Personalized** section. Give each variant an audience and content, and
-   set the content for everyone else. The first matching variant wins.
-3. Preview a variant with `?previewAudience=<key>` (comma-separated for several), or
-   `?previewAudience=default`.
-
-`{firstName}` in a variant's heading or text becomes the signed-in customer's first name.
-The default content is sent at once and a matching variant streams in after it. Content is
-public either way, so this is not a way to restrict access.
-
-The site sets two first-party cookies for this: `first_seen` and `campaign`. Country comes
-from Vercel and is unknown locally. To add a kind of rule, extend the `audience` schema,
-`web/src/lib/personalization/` and the query in `web/src/sanity/lib/page-queries.ts`.
+Shopify owns products, cart, checkout and customers. Sanity owns the blog, pages, audiences,
+and the extra sections on product and collection pages.
 
 ## Run locally
 
-`web/` uses a private package from GitHub Packages, so installing needs `GITHUB_TOKEN`
-with the `read:packages` scope.
+Needs Node 24 and, for the private `core-ui` package, a `GITHUB_TOKEN` with `read:packages`.
 
 ```sh
 cd web && cp .env.example .env.local   # fill in the values
 GITHUB_TOKEN=... npm install
 npm run dev                            # http://localhost:3000
 
-cd studio && npm install && npm run dev
+cd studio && npm install && npm run dev   # http://localhost:3333
 ```
 
 Checks, from `web/`: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-After changing a schema or a query, run `npm run typegen` in `studio/`.
+After changing a schema or query, run `npm run typegen` in `studio/`. Publish Studio changes
+with `npx sanity deploy`.
 
-## Deploy to Vercel
+## Localization
 
-1. Import the repository and set **Root Directory** to `web`. Leave the install command
-   unset: `web/vercel.json` scans packages with Aikido Safe Chain during install.
-2. Add these environment variables:
+English addresses have no prefix; the others start with `/es` or `/fr`.
 
-   | Variable | Value |
-   |---|---|
-   | `GITHUB_TOKEN` | Token with `read:packages` |
-   | `NEXT_PUBLIC_SANITY_PROJECT_ID` | `fpygimyg` |
-   | `NEXT_PUBLIC_SANITY_DATASET` | `production` |
-   | `APP_ORIGIN` | The site address, such as `https://example.vercel.app` |
-   | `SHOPIFY_STORE_DOMAIN` | Store domain |
-   | `SHOPIFY_STOREFRONT_API_TOKEN` | Storefront API token |
-   | `SHOPIFY_STOREFRONT_API_VERSION` | As in your local `.env.local` |
-   | `SHOPIFY_WEBHOOK_SECRET` | For Shopify product updates |
-   | `SANITY_REVALIDATE_SECRET` | A long random value |
-   | `SHOPIFY_CUSTOMER_ACCOUNT_API_URL` | `https://shopify.com/<shop_id>` |
-   | `SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Customer Account API client |
-   | `SHOPIFY_CUSTOMER_ACCOUNT_REDIRECT_URI` | `<APP_ORIGIN>/api/auth/callback` |
-   | `SESSION_SECRET` | `openssl rand -hex 32` |
+- **Pages and posts:** one document per language, added from **Translations** in the Studio.
+  Translations keep the English slug. Missing ones fall back to English.
+- **Categories and authors:** translation fields on the same document.
+- **Interface text:** `web/src/i18n/dictionaries.ts`.
+- **Products:** follow the translations set up in Shopify.
+- The design system page and some Sigil Forge labels are English only.
 
-3. Once you know the site address:
-   - **Sanity CORS:** `cd studio && npx sanity cors add <APP_ORIGIN> --no-credentials`
-   - **Sanity webhook** (Manage → API → Webhooks): URL `<APP_ORIGIN>/api/webhooks/sanity`,
-     dataset `production`, on create, update and delete, filter
-     `_type in ["post", "author", "category", "page", "productPage", "collectionPage", "audience"]`,
-     secret `SANITY_REVALIDATE_SECRET`.
-   - **Shopify sign-in:** in the Customer Account API settings, add the callback URI
-     `<APP_ORIGIN>/api/auth/callback`, the origin `<APP_ORIGIN>`, and the logout URI `<APP_ORIGIN>`.
+To add a language, update `studio/languages.ts`, `web/src/i18n/config.ts` and the dictionaries,
+the FAQ heading in `web/src/lib/blog/portable-text.ts`, and the markdown rewrite in
+`web/next.config.ts`.
 
-The Studio is hosted at https://jasonyang-sanity-cms.sanity.studio. To publish changes to it,
-run `cd studio && npx sanity deploy`.
+## Personalization
+
+Create an **Audience** in the Studio (sign-in, order history, cart, new or returning visitor,
+campaign, country, dates; all filled rules must be true), then add a **Personalized** section
+to a page. The first matching variant wins, otherwise the default shows. `{firstName}` in
+variant text becomes the signed-in customer's name.
+
+See `/personalization` for examples. Preview any variant with `?previewAudience=<key>` or
+`?previewAudience=default`. Variants are public content, not access control. The site sets
+two first-party cookies for this, `first_seen` and `campaign`. Country is detected on Vercel only.
+
+## Deploy
+
+In Vercel, set **Root Directory** to `web` and leave the install command unset
+(`web/vercel.json` scans packages with Aikido Safe Chain).
+
+| Variable | Value |
+|---|---|
+| `GITHUB_TOKEN` | Token with `read:packages` |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | `fpygimyg` |
+| `NEXT_PUBLIC_SANITY_DATASET` | `production` |
+| `APP_ORIGIN` | The site address. Cart and canonical links depend on it |
+| `SHOPIFY_STORE_DOMAIN` | Store domain |
+| `SHOPIFY_STOREFRONT_API_TOKEN` | Storefront API token |
+| `SHOPIFY_STOREFRONT_API_VERSION` | As in your `.env.local` |
+| `SHOPIFY_WEBHOOK_SECRET` | For Shopify product updates |
+| `SANITY_REVALIDATE_SECRET` | A long random value |
+| `SHOPIFY_CUSTOMER_ACCOUNT_API_URL` | `https://shopify.com/<shop_id>` |
+| `SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Customer Account API client |
+| `SHOPIFY_CUSTOMER_ACCOUNT_REDIRECT_URI` | `<APP_ORIGIN>/api/auth/callback` |
+| `SESSION_SECRET` | `openssl rand -hex 32` |
+
+Then connect the services to the site:
+
+- **Sanity CORS:** `cd studio && npx sanity cors add <APP_ORIGIN> --no-credentials`
+- **Sanity webhook** (Manage → API → Webhooks): `<APP_ORIGIN>/api/webhooks/sanity`, dataset
+  `production`, on create, update and delete, secret `SANITY_REVALIDATE_SECRET`, filter
+  `_type in ["post", "author", "category", "page", "productPage", "collectionPage", "audience"]`
+- **Shopify sign-in:** in the Customer Account API settings, add the callback URI
+  `<APP_ORIGIN>/api/auth/callback`, and `<APP_ORIGIN>` as origin and logout URI.
