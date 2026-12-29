@@ -24,7 +24,7 @@ export type SanityImageAssetReference = {
 
 export type CompareCardImage = {
   asset?: SanityImageAssetReference;
-  media?: unknown; // Unable to locate the referenced type "media" in schema
+  media?: unknown; // Unable to locate the referenced type "image.media" in schema
   hotspot?: SanityImageHotspot;
   crop?: SanityImageCrop;
   alt?: string;
@@ -130,16 +130,66 @@ export type ProductGridSection = {
   enableControls?: boolean;
 };
 
-export type CollectionPage = {
+export type SigilForgeSection = {
+  _type: "sigilForgeSection";
+  eyebrow?: string;
+  heading?: string;
+  headingAccent?: string;
+  body?: string;
+};
+
+export type RichTextSection = {
+  _type: "richTextSection";
+  body?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+};
+
+export type HeroSection = {
+  _type: "heroSection";
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+};
+
+export type Page = {
   _id: string;
-  _type: "collectionPage";
+  _type: "page";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
   title?: string;
-  handle?: string;
+  slug?: Slug;
   seoDescription?: string;
   sections?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
     | ({
         _key: string;
       } & ProductGridSection)
@@ -152,6 +202,52 @@ export type CollectionPage = {
     | ({
         _key: string;
       } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
+  >;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type CollectionPage = {
+  _id: string;
+  _type: "collectionPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  handle?: string;
+  seoDescription?: string;
+  sections?: Array<
+    | ({
+        _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
+      } & ProductGridSection)
+    | ({
+        _key: string;
+      } & SelectedProductsSection)
+    | ({
+        _key: string;
+      } & CompareCardsSection)
+    | ({
+        _key: string;
+      } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
   >;
 };
 
@@ -166,6 +262,9 @@ export type ProductPage = {
   sections?: Array<
     | ({
         _key: string;
+      } & HeroSection)
+    | ({
+        _key: string;
       } & ProductGridSection)
     | ({
         _key: string;
@@ -176,6 +275,12 @@ export type ProductPage = {
     | ({
         _key: string;
       } & FaqSection)
+    | ({
+        _key: string;
+      } & RichTextSection)
+    | ({
+        _key: string;
+      } & SigilForgeSection)
   >;
 };
 
@@ -240,12 +345,6 @@ export type Category = {
   description?: string;
   seoTitle?: string;
   seoDescription?: string;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type AuthorReference = {
@@ -535,13 +634,17 @@ export type AllSanitySchemaTypes =
   | CompareCardsSection
   | SelectedProductsSection
   | ProductGridSection
+  | SigilForgeSection
+  | RichTextSection
+  | HeroSection
+  | Page
+  | Slug
   | CollectionPage
   | ProductPage
   | SanityImageCrop
   | SanityImageHotspot
   | EditorialProfile
   | Category
-  | Slug
   | AuthorReference
   | CategoryReference
   | PostReference
@@ -660,7 +763,7 @@ export type BLOG_CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: PRODUCT_PAGE_QUERY
-// Query: *[_type == "productPage" && handle == $handle][0]{   sections[]{    ...,    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: *[_type == "productPage" && handle == $handle][0]{   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
 export type PRODUCT_PAGE_QUERY_RESULT = {
   sections: Array<
     | {
@@ -726,6 +829,25 @@ export type PRODUCT_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "heroSection";
+        eyebrow?: string;
+        heading?: string;
+        body?: string;
+        ctaLabel?: string;
+        ctaHref?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        imageUrl: string | null;
+        imageAlt: string | null;
+      }
+    | {
+        _key: string;
         _type: "productGridSection";
         heading?: string;
         collectionHandle?: string;
@@ -735,16 +857,47 @@ export type PRODUCT_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "richTextSection";
+        body?: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
         _type: "selectedProductsSection";
         heading?: string;
         handles?: Array<string>;
+      }
+    | {
+        _key: string;
+        _type: "sigilForgeSection";
+        eyebrow?: string;
+        heading?: string;
+        headingAccent?: string;
+        body?: string;
       }
   > | null;
 } | null;
 
 // Source: ../web/src/sanity/lib/page-queries.ts
 // Variable: COLLECTION_PAGE_QUERY
-// Query: *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription,   sections[]{    ...,    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+// Query: *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
 export type COLLECTION_PAGE_QUERY_RESULT = {
   title: string | null;
   seoDescription: string | null;
@@ -812,6 +965,25 @@ export type COLLECTION_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "heroSection";
+        eyebrow?: string;
+        heading?: string;
+        body?: string;
+        ctaLabel?: string;
+        ctaHref?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        imageUrl: string | null;
+        imageAlt: string | null;
+      }
+    | {
+        _key: string;
         _type: "productGridSection";
         heading?: string;
         collectionHandle?: string;
@@ -821,9 +993,40 @@ export type COLLECTION_PAGE_QUERY_RESULT = {
       }
     | {
         _key: string;
+        _type: "richTextSection";
+        body?: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
         _type: "selectedProductsSection";
         heading?: string;
         handles?: Array<string>;
+      }
+    | {
+        _key: string;
+        _type: "sigilForgeSection";
+        eyebrow?: string;
+        heading?: string;
+        headingAccent?: string;
+        body?: string;
       }
   > | null;
 } | null;
@@ -835,15 +1038,160 @@ export type COLLECTION_PAGES_QUERY_RESULT = Array<{
   handle: string;
 }>;
 
+// Source: ../web/src/sanity/lib/page-queries.ts
+// Variable: PAGE_QUERY
+// Query: *[_type == "page" && slug.current == $slug][0]{ title, seoDescription,   sections[]{    ...,    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },    _type == "compareCardsSection" => {      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }    }  } }
+export type PAGE_QUERY_RESULT = {
+  title: string | null;
+  seoDescription: string | null;
+  sections: Array<
+    | {
+        _key: string;
+        _type: "compareCardsSection";
+        items: Array<{
+          label?: string;
+          productHandle?: string;
+          image?: CompareCardImage;
+          sidebarContent?: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          _type: "compareCard";
+          _key: string;
+          imageUrl: string | null;
+          imageAlt: string | null;
+        }> | null;
+      }
+    | {
+        _key: string;
+        _type: "faqSection";
+        heading?: string;
+        items?: Array<{
+          question?: string;
+          answer?: Array<{
+            children?: Array<{
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }>;
+            style?:
+              "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+            listItem?: "bullet" | "number";
+            markDefs?: Array<{
+              href?: string;
+              _type: "link";
+              _key: string;
+            }>;
+            level?: number;
+            _type: "block";
+            _key: string;
+          }>;
+          _type: "faq";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "heroSection";
+        eyebrow?: string;
+        heading?: string;
+        body?: string;
+        ctaLabel?: string;
+        ctaHref?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt?: string;
+          _type: "image";
+        };
+        imageUrl: string | null;
+        imageAlt: string | null;
+      }
+    | {
+        _key: string;
+        _type: "productGridSection";
+        heading?: string;
+        collectionHandle?: string;
+        query?: string;
+        limit?: number;
+        enableControls?: boolean;
+      }
+    | {
+        _key: string;
+        _type: "richTextSection";
+        body?: Array<{
+          children?: Array<{
+            marks?: Array<string>;
+            text?: string;
+            _type: "span";
+            _key: string;
+          }>;
+          style?:
+            "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+          listItem?: "bullet" | "number";
+          markDefs?: Array<{
+            href?: string;
+            _type: "link";
+            _key: string;
+          }>;
+          level?: number;
+          _type: "block";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "selectedProductsSection";
+        heading?: string;
+        handles?: Array<string>;
+      }
+    | {
+        _key: string;
+        _type: "sigilForgeSection";
+        eyebrow?: string;
+        heading?: string;
+        headingAccent?: string;
+        body?: string;
+      }
+  > | null;
+} | null;
+
+// Source: ../web/src/sanity/lib/page-queries.ts
+// Variable: PAGE_SLUGS_QUERY
+// Query: *[_type == "page" && defined(slug.current)]{ "slug": slug.current }
+export type PAGE_SLUGS_QUERY_RESULT = Array<{
+  slug: string;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '\n  *[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, updatedAt) desc){\n    _id, title, "slug": slug.current, excerpt, seoTitle, seoDescription, canonicalUrl, focusKeyword,\n    noIndex, featured, tags, publishedAt, updatedAt, readingTimeMinutes, cta,\n    "featuredImage": featuredImage{\n      alt, "url": asset->url,\n      "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height\n    },\n    "author": author->{\n      _id, name, "slug": slug.current, schemaType, bio, profileUrl,\n      "avatar": avatar{ alt, "url": asset->url }\n    },\n    "categories": categories[]->{ _id, title, "slug": slug.current, description },\n    "relatedPostIds": relatedPosts[]._ref\n  }\n': BLOG_POSTS_QUERY_RESULT;
     '\n  *[_type == "post" && slug.current == $slug][0]{ body, citations }\n': BLOG_POST_DETAIL_QUERY_RESULT;
     '\n  *[_type == "category" && defined(slug.current)] | order(title asc){\n    _id, title, "slug": slug.current, description\n  }\n': BLOG_CATEGORIES_QUERY_RESULT;
-    '\n  *[_type == "productPage" && handle == $handle][0]{ \n  sections[]{\n    ...,\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
-    '\n  *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
+    '\n  *[_type == "productPage" && handle == $handle][0]{ \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PRODUCT_PAGE_QUERY_RESULT;
+    '\n  *[_type == "collectionPage" && handle == $handle][0]{ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': COLLECTION_PAGE_QUERY_RESULT;
     '\n  *[_type == "collectionPage" && defined(handle)]{ handle }\n': COLLECTION_PAGES_QUERY_RESULT;
+    '\n  *[_type == "page" && slug.current == $slug][0]{ title, seoDescription, \n  sections[]{\n    ...,\n    _type == "heroSection" => { "imageUrl": image.asset->url, "imageAlt": image.alt },\n    _type == "compareCardsSection" => {\n      items[]{ ..., "imageUrl": image.asset->url, "imageAlt": image.alt }\n    }\n  }\n }\n': PAGE_QUERY_RESULT;
+    '\n  *[_type == "page" && defined(slug.current)]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

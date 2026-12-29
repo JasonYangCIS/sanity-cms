@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import CartDrawer from "@/components/shopify/CartDrawer/CartDrawer";
+import AccountMenu from "@/components/layout/AccountMenu/AccountMenu";
+import MobileMenu from "@/components/layout/MobileMenu/MobileMenu";
 import WishlistLink from "@/components/layout/WishlistLink/WishlistLink";
 import styles from "./Header.module.scss";
 
@@ -10,10 +13,11 @@ const TICKER_ITEMS = [
   { accent: "◈", text: "Secure Shopify checkout" },
 ];
 
-// The account link returns when customer login is ported.
 const NAV_LINKS = [
   { href: "/collections/all", label: "Catalogue", num: "01" },
   { href: "/blog", label: "Blog", num: "02" },
+  { href: "/design-system", label: "Design Codex", num: "03" },
+  { href: "/account", label: "Account", num: "04" },
 ];
 
 export default function Header() {
@@ -33,7 +37,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop primary nav */}
-        <nav aria-label="Primary" className="flex justify-center gap-1">
+        <nav aria-label="Primary" className="hidden justify-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={styles.navLink}>
               <span className={styles.navLinkNum}>{link.num}</span>
@@ -43,10 +47,14 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center justify-end gap-1 justify-self-end">
+          <AccountMenu />
           <WishlistLink />
           <CartDrawer />
+          {/* usePathname needs a boundary on routes with unknown params. */}
+          <Suspense fallback={null}>
+            <MobileMenu />
+          </Suspense>
         </div>
-
       </div>
 
       {/* Ticker — desktop only */}

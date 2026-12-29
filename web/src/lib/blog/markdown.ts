@@ -1,19 +1,34 @@
 import { blockText, type BlogBody, type BlogTextBlock } from "@/lib/blog/portable-text";
 import type { BlogPost } from "@/types/blog.types";
 
-function inline(block: BlogTextBlock): string {
+/** Absolute form of a web or mail link; other schemes are dropped. */
+function safeHref(value: string | undefined, origin: string): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value, origin);
+    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function inline(block: BlogTextBlock, origin: string): string {
   return (block.children ?? [])
     .map((child) => {
       let text = child.text ?? "";
       if (!text.trim()) return text;
+      if (child.marks?.includes("code")) text = `\`${text}\``;
       if (child.marks?.includes("em")) text = `_${text}_`;
       if (child.marks?.includes("strong")) text = `**${text}**`;
+      const link = block.markDefs?.find((def) => child.marks?.includes(def._key));
+      const href = link && "href" in link ? safeHref(link.href, origin) : null;
+      if (href) text = `[${text}](${href})`;
       return text;
     })
     .join("");
 }
 
-function bodyMarkdown(body: BlogBody): string {
+function bodyMarkdown(body: BlogBody, origin: string): string {
   const parts: string[] = [];
   let previousWasList = false;
   for (const item of body) {
@@ -23,7 +38,7 @@ function bodyMarkdown(body: BlogBody): string {
       const prefix = item.listItem
         ? item.listItem === "number" ? "1. " : "- "
         : item.style === "h2" ? "## " : item.style === "h3" ? "### " : "";
-      text = prefix + inline(item);
+      text = prefix + inline(item, origin);
     } else if (item._type === "callout") {
       text = `> ${[item.title, item.body].filter(Boolean).join(" — ")}`;
     } else if (item._type === "dataTable") {
@@ -59,20 +74,20 @@ export function createBlogMarkdown(post: BlogPost, body: BlogBody, origin: strin
     "---",
   ];
   const sources = post.citations.map(
-    (c) => `- ${c.url ? `[${c.title}](${c.url})` : c.title}${c.publisher ? ` — ${c.publisher}` : ""}`,
+    (c) => `- ${c.url ? `[${c.title}](${new URL(c.url, origin)})` : c.title}${c.publisher ? ` — ${c.publisher}` : ""}`,
   );
   const { cta } = post;
   const sections = [
     `# ${post.title}`,
     post.excerpt,
     post.featuredImage && `![${post.featuredImage.alt ?? post.title}](${post.featuredImage.url})`,
-    bodyMarkdown(body),
+    bodyMarkdown(body, origin),
     sources.length ? ["## Sources", ...sources].join("\n") : null,
     cta?.heading &&
       [
         `## ${cta.heading}`,
         cta.body,
-        cta.actionHref && cta.actionLabel && `[${cta.actionLabel}](${cta.actionHref})`,
+        cta.actionHref && cta.actionLabel && `[${cta.actionLabel}](${new URL(cta.actionHref, origin)})`,
       ].filter(Boolean).join("\n\n"),
   ].filter(Boolean);
   return `${frontmatter.join("\n")}\n\n${sections.join("\n\n").trim()}\n`;

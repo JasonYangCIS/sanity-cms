@@ -81,8 +81,15 @@ function body(elements, seed) {
   });
 }
 
+// Links to the old site become paths on this one.
+function localHref(url) {
+  const old = "https://builder-nextjs-shopify-sandbox.vercel.app";
+  if (url === old) return "/";
+  return url?.startsWith(`${old}/`) ? url.slice(old.length) : url;
+}
+
 function ctaFields({ heading, body, actionLabel, actionHref }) {
-  return compact({ heading, body, actionLabel, actionHref });
+  return compact({ heading, body, actionLabel, actionHref: localHref(actionHref) });
 }
 
 const documents = [];
@@ -164,7 +171,8 @@ for (const entry of await load("blog-post")) {
       seoTitle: d.seoTitle,
       seoDescription: d.seoDescription,
       focusKeyword: d.focusKeyword,
-      canonicalUrl: d.canonicalUrl,
+      // The site uses the post's own address when this is empty.
+      canonicalUrl: localHref(d.canonicalUrl) === d.canonicalUrl ? d.canonicalUrl : undefined,
       ogImage: image(d.ogImage),
       noIndex: d.noIndex,
       citations: keyed(

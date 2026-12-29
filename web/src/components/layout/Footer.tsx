@@ -25,6 +25,7 @@ export default async function Footer() {
             {[
               { href: "/collections/all", label: "Catalogue" },
               { href: "/blog",            label: "Blog" },
+              { href: "/account",         label: "Account" },
               { href: "/cart",            label: "Cart" },
             ].map((link) => (
               <Link key={link.href} href={link.href} className={styles.navLink}>

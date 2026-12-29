@@ -91,14 +91,73 @@ export const faqSection = defineType({
   preview: {select: {title: 'heading'}, prepare: ({title}) => ({title, subtitle: 'FAQ'})},
 })
 
+export const heroSection = defineType({
+  name: 'heroSection',
+  title: 'Hero',
+  type: 'object',
+  fields: [
+    defineField({name: 'eyebrow', type: 'string'}),
+    defineField({name: 'heading', type: 'string', validation: (r) => r.required()}),
+    defineField({name: 'body', type: 'text', rows: 3}),
+    defineField({name: 'ctaLabel', title: 'Button label', type: 'string'}),
+    defineField({
+      name: 'ctaHref',
+      title: 'Button link',
+      description: 'A path on this site, such as /design-system, or a full https:// address',
+      type: 'string',
+      validation: (r) =>
+        r.custom((value) =>
+          !value || /^(\/(?!\/)|https:\/\/)/.test(value) ? true : 'Use a path or an https:// address',
+        ),
+    }),
+    defineField({
+      name: 'image',
+      description: 'With an image, the hero is shown in two columns',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string'})],
+    }),
+  ],
+  preview: {select: {title: 'heading', media: 'image'}, prepare: (s) => ({...s, subtitle: 'Hero'})},
+})
+
+export const sigilForgeSection = defineType({
+  name: 'sigilForgeSection',
+  title: 'Sigil Forge',
+  type: 'object',
+  fields: [
+    defineField({name: 'eyebrow', type: 'string'}),
+    heading,
+    defineField({
+      name: 'headingAccent',
+      title: 'Highlighted word',
+      description: 'Part of the heading to show with a glow',
+      type: 'string',
+    }),
+    defineField({name: 'body', type: 'text', rows: 3}),
+  ],
+  preview: {select: {title: 'heading'}, prepare: ({title}) => ({title, subtitle: 'Sigil Forge'})},
+})
+
+export const richTextSection = defineType({
+  name: 'richTextSection',
+  title: 'Rich text',
+  type: 'object',
+  fields: [defineField({name: 'body', type: 'array', of: [defineArrayMember({type: 'block'})]})],
+  preview: {prepare: () => ({title: 'Rich text'})},
+})
+
 const sections = defineField({
   name: 'sections',
   type: 'array',
   of: [
+    defineArrayMember({type: 'heroSection'}),
     defineArrayMember({type: 'productGridSection'}),
     defineArrayMember({type: 'selectedProductsSection'}),
     defineArrayMember({type: 'compareCardsSection'}),
     defineArrayMember({type: 'faqSection'}),
+    defineArrayMember({type: 'richTextSection'}),
+    defineArrayMember({type: 'sigilForgeSection'}),
   ],
 })
 
@@ -128,4 +187,23 @@ export const collectionPage = defineType({
     sections,
   ],
   preview: {select: {title: 'title', subtitle: 'handle'}},
+})
+
+export const page = defineType({
+  name: 'page',
+  title: 'Page',
+  type: 'document',
+  fields: [
+    defineField({name: 'title', type: 'string', validation: (r) => r.required()}),
+    defineField({
+      name: 'slug',
+      description: 'The page address. Use "home" for the front page.',
+      type: 'slug',
+      options: {source: 'title'},
+      validation: (r) => r.required(),
+    }),
+    defineField({name: 'seoDescription', title: 'SEO description', type: 'text', rows: 3}),
+    sections,
+  ],
+  preview: {select: {title: 'title', subtitle: 'slug.current'}},
 })

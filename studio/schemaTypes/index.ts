@@ -7,9 +7,13 @@ import {
   collectionPage,
   compareCardsSection,
   faqSection,
+  heroSection,
+  page,
   productGridSection,
   productPage,
+  richTextSection,
   selectedProductsSection,
+  sigilForgeSection,
 } from './sections'
 
 export const schemaTypes = [
@@ -19,6 +23,10 @@ export const schemaTypes = [
   editorialProfile,
   productPage,
   collectionPage,
+  page,
+  heroSection,
+  richTextSection,
+  sigilForgeSection,
   productGridSection,
   selectedProductsSection,
   compareCardsSection,

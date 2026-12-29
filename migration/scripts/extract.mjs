@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const apiKey = process.env.NEXT_PUBLIC_BUILDER_API_KEY;
 if (!apiKey) throw new Error("Set NEXT_PUBLIC_BUILDER_API_KEY");
 
-const models = ["blog-post", "blog-author", "blog-category", "editorial-profile", "product", "collection"];
+const models = ["blog-post", "blog-author", "blog-category", "editorial-profile", "product", "collection", "page"];
 const out = new URL("../data/raw/", import.meta.url);
 await mkdir(out, { recursive: true });
 

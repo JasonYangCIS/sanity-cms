@@ -50,13 +50,13 @@ function authorObject(origin: string, post: BlogPost) {
   };
 }
 
-function citationObjects(post: BlogPost) {
+function citationObjects(origin: string, post: BlogPost) {
   const citations = post.citations
     .filter((citation) => citation.url)
     .map((citation) => ({
       "@type": "CreativeWork",
       name: citation.title,
-      url: citation.url ?? undefined,
+      url: citation.url ? absoluteUrl(origin, citation.url) : undefined,
       publisher: citation.publisher
         ? { "@type": "Organization", name: citation.publisher }
         : undefined,
@@ -93,7 +93,7 @@ export function createBlogJsonLd({ origin, post }: BlogJsonLdOptions) {
     articleSection: post.categories.map((item) => item.name),
     keywords: [post.focusKeyword, ...post.tags].filter(Boolean).join(", ") || undefined,
     about: topics.length ? topics : undefined,
-    citation: citationObjects(post),
+    citation: citationObjects(origin, post),
     wordCount: post.wordCount ?? undefined,
     timeRequired: post.readingTimeMinutes ? `PT${post.readingTimeMinutes}M` : undefined,
   };
