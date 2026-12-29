@@ -1,12 +1,11 @@
 # sanity-cms
 
-A Shopify storefront with content in Sanity, rebuilt from a Builder.io + Next.js site.
+A Shopify storefront with content in Sanity.
 
 | Folder | What it is |
 |---|---|
 | `web/` | Next.js storefront |
 | `studio/` | Sanity Studio (standalone) |
-| `migration/` | One-off scripts that moved the Builder.io content into Sanity |
 
 Shopify holds products, cart, checkout and customer accounts, read through its APIs.
 Sanity holds the blog, the pages, and the extra sections on product and collection pages.
@@ -58,11 +57,5 @@ After changing a schema or a query, run `npm run typegen` in `studio/`.
    - **Shopify sign-in:** in the Customer Account API settings, add the callback URI
      `<APP_ORIGIN>/api/auth/callback`, the origin `<APP_ORIGIN>`, and the logout URI `<APP_ORIGIN>`.
 
-To host the Studio: `cd studio && npx sanity deploy`.
-
-## Not carried over from the Builder site
-
-- The Builder-based blog publishing skill and validator. Length and slug rules are now
-  Studio validation warnings.
-- Test entries, empty pages and the unused announcement bar entry.
-- Playwright end-to-end tests.
+The Studio is hosted at https://jasonyang-sanity-cms.sanity.studio. To publish changes to it,
+run `cd studio && npx sanity deploy`.
