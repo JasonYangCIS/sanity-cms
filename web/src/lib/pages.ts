@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
-import { stegaClean } from "next-sanity";
-import { sanityFetch } from "@/sanity/lib/live";
+import { cleanCodeFields } from "@/sanity/lib/clean";
+import { PUBLISHED, requestFetchOptions, sanityFetch, type FetchOptions } from "@/sanity/lib/live";
 import {
   COLLECTION_PAGES_QUERY,
   COLLECTION_PAGE_QUERY,
@@ -9,32 +9,45 @@ import {
   PRODUCT_PAGE_QUERY,
 } from "@/sanity/lib/page-queries";
 
-export async function getProductPage(handle: string, locale: Locale) {
+async function fetchProductPage(handle: string, locale: Locale, options: FetchOptions) {
   "use cache";
-  const { data } = await sanityFetch({ query: PRODUCT_PAGE_QUERY, params: { handle, locale } });
-  return stegaClean(data);
+  const { data } = await sanityFetch({ query: PRODUCT_PAGE_QUERY, params: { handle, locale }, ...options });
+  return cleanCodeFields(data);
 }
 
-export async function getCollectionPage(handle: string, locale: Locale) {
+async function fetchCollectionPage(handle: string, locale: Locale, options: FetchOptions) {
   "use cache";
-  const { data } = await sanityFetch({ query: COLLECTION_PAGE_QUERY, params: { handle, locale } });
-  return stegaClean(data);
+  const { data } = await sanityFetch({ query: COLLECTION_PAGE_QUERY, params: { handle, locale }, ...options });
+  return cleanCodeFields(data);
 }
 
+async function fetchPage(slug: string, locale: Locale, options: FetchOptions) {
+  "use cache";
+  const { data } = await sanityFetch({ query: PAGE_QUERY, params: { slug, locale }, ...options });
+  return cleanCodeFields(data);
+}
+
+export async function getProductPage(handle: string, locale: Locale, options?: FetchOptions) {
+  return fetchProductPage(handle, locale, options ?? (await requestFetchOptions()));
+}
+
+export async function getCollectionPage(handle: string, locale: Locale, options?: FetchOptions) {
+  return fetchCollectionPage(handle, locale, options ?? (await requestFetchOptions()));
+}
+
+export async function getPage(slug: string, locale: Locale, options?: FetchOptions) {
+  return fetchPage(slug, locale, options ?? (await requestFetchOptions()));
+}
+
+// The two lists below feed generateStaticParams and the sitemap, so they are always published.
 export async function listCollectionPages() {
   "use cache";
-  const { data } = await sanityFetch({ query: COLLECTION_PAGES_QUERY });
-  return stegaClean(data).flatMap(({ handle }) => (handle ? [{ handle }] : []));
-}
-
-export async function getPage(slug: string, locale: Locale) {
-  "use cache";
-  const { data } = await sanityFetch({ query: PAGE_QUERY, params: { slug, locale } });
-  return stegaClean(data);
+  const { data } = await sanityFetch({ query: COLLECTION_PAGES_QUERY, ...PUBLISHED });
+  return data.flatMap(({ handle }) => (handle ? [{ handle }] : []));
 }
 
 export async function listPageSlugs() {
   "use cache";
-  const { data } = await sanityFetch({ query: PAGE_SLUGS_QUERY });
-  return stegaClean(data).flatMap(({ slug }) => (slug ? [slug] : []));
+  const { data } = await sanityFetch({ query: PAGE_SLUGS_QUERY, ...PUBLISHED });
+  return data.flatMap(({ slug }) => (slug ? [slug] : []));
 }

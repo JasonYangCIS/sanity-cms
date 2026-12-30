@@ -1,3 +1,4 @@
+import { requestFetchOptions } from "@/sanity/lib/live";
 import { localeAlternates, toLocale, type Locale } from "@/i18n/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { handle, ...rest } = await params;
   const locale = toLocale(rest.locale);
-  const page = await getCollectionPage(handle, locale);
+  const page = await getCollectionPage(handle, locale, await requestFetchOptions(false));
   if (!page) return {};
   return {
     title: page.title ?? handle,

@@ -1,3 +1,4 @@
+import { requestFetchOptions, type FetchOptions } from "@/sanity/lib/live";
 import { localeAlternates, toLocale } from "@/i18n/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,14 +13,14 @@ export async function generateStaticParams() {
   return (slugs.length ? slugs : ["not-found"]).map((slug) => ({ slug }));
 }
 
-async function getRoutedPage(params: Params) {
+async function getRoutedPage(params: Params, options?: FetchOptions) {
   const { slug, locale } = await params;
   // The "home" document is served at "/" only.
-  return slug === "home" ? null : getPage(slug, toLocale(locale));
+  return slug === "home" ? null : getPage(slug, toLocale(locale), options);
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const page = await getRoutedPage(params);
+  const page = await getRoutedPage(params, await requestFetchOptions(false));
   if (!page) return {};
   const { slug, locale } = await params;
   return {

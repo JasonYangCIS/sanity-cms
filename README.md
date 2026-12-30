@@ -12,6 +12,7 @@ A headless snowboard storefront: content in Sanity, commerce in Shopify, rendere
 - **Content:** blog with categories and tags, and pages built from reusable sections.
 - **Localization:** English, Spanish and French.
 - **Personalization:** page sections that change with the visitor.
+- **Visual editing:** preview drafts in the Studio and click text to edit it.
 - **SEO:** metadata, hreflang, JSON-LD, sitemap, `llms.txt`, and a markdown copy of each post
   (add `.md` to its address).
 
@@ -35,6 +36,21 @@ A headless snowboard storefront: content in Sanity, commerce in Shopify, rendere
 
 Shopify owns products, cart, checkout and customers. Sanity owns the blog, pages, audiences,
 and the extra sections on product and collection pages.
+
+## Visual editing
+
+In the Studio, **Presentation** shows the site with drafts. Click any text to open its field.
+
+It needs a token on the site, set as `SANITY_API_READ_TOKEN` in Vercel and `web/.env.local`:
+create it in [Manage](https://www.sanity.io/manage) → project → API → Tokens with the
+**Viewer** role. Without it the site works as before and preview stays off.
+
+The hosted Studio previews https://sanity-cms-mauve.vercel.app and a local one previews
+http://localhost:3000; set `SANITY_STUDIO_PREVIEW_URL` to change that. Product details come
+from Shopify and are not editable here.
+
+In preview, strings carry hidden characters that power the overlays. A new field that the
+code compares or puts in a URL must be listed in `web/src/sanity/lib/clean.ts`.
 
 ## Run locally
 
@@ -98,6 +114,7 @@ In Vercel, set **Root Directory** to `web` and leave the install command unset
 | `SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` | Customer Account API client |
 | `SHOPIFY_CUSTOMER_ACCOUNT_REDIRECT_URI` | `<APP_ORIGIN>/api/auth/callback` |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
+| `SANITY_API_READ_TOKEN` | Viewer token, for visual editing |
 
 Then connect the services to the site:
 

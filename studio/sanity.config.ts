@@ -1,10 +1,19 @@
 import {documentInternationalization} from '@sanity/document-internationalization'
 import {defineConfig, type Template} from 'sanity'
 import {internationalizedArray} from 'sanity-plugin-internationalized-array'
+import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {BASE_LANGUAGE, LANGUAGES, LOCALIZED_TYPES} from './languages'
+import {resolve} from './presentation/resolve'
 import {schemaTypes} from './schemaTypes'
+
+// The site shown in Presentation: a local Studio previews a local site.
+const previewUrl =
+  process.env.SANITY_STUDIO_PREVIEW_URL ||
+  (typeof location !== 'undefined' && location.hostname === 'localhost'
+    ? 'http://localhost:3000'
+    : 'https://sanity-cms-mauve.vercel.app')
 
 export default defineConfig({
   name: 'default',
@@ -16,6 +25,11 @@ export default defineConfig({
 
   plugins: [
     structureTool(),
+    // Edit on the page: the site in a frame, showing drafts.
+    presentationTool({
+      resolve,
+      previewUrl: {initial: previewUrl, previewMode: {enable: '/api/draft-mode/enable'}},
+    }),
     visionTool(),
     // One document per language.
     documentInternationalization({supportedLanguages: LANGUAGES, schemaTypes: LOCALIZED_TYPES}),

@@ -1,3 +1,4 @@
+import { PUBLISHED } from "@/sanity/lib/live";
 import { listIndexablePosts } from "@/lib/blog/data";
 
 function markdownText(value: string): string {
@@ -6,7 +7,7 @@ function markdownText(value: string): string {
 
 export async function GET(request: Request) {
   const origin = process.env.APP_ORIGIN ?? new URL(request.url).origin;
-  const posts = await listIndexablePosts("en");
+  const posts = await listIndexablePosts("en", PUBLISHED);
   const lines = [
     "# Builder Shop",
     "",

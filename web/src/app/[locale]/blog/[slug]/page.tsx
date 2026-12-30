@@ -1,3 +1,5 @@
+import { PUBLISHED, requestFetchOptions } from "@/sanity/lib/live";
+import { stegaClean } from "next-sanity";
 import { INTL_LOCALES, localeAlternates, localePath, toLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Metadata } from "next";
@@ -29,13 +31,13 @@ function publishedLabel(value: string | null, locale: Locale): string | null {
 }
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
-  return (await listIndexablePosts(toLocale(params.locale))).map(({ slug }) => ({ slug }));
+  return (await listIndexablePosts(toLocale(params.locale), PUBLISHED)).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: ArticleParams }): Promise<Metadata> {
   const { slug, ...rest } = await params;
   const locale = toLocale(rest.locale);
-  const result = await getBlogPostBySlug(slug, locale);
+  const result = await getBlogPostBySlug(slug, locale, await requestFetchOptions(false));
   if (!result) return {};
   const { post } = result;
   const title = post.seoTitle ?? post.title;
@@ -73,7 +75,6 @@ export default function BlogArticlePage({ params }: { params: ArticleParams }) {
 }
 
 async function Article({ slug, locale }: { slug: string; locale: Locale }) {
-  "use cache";
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale, path);
   const result = await getBlogPostBySlug(slug, locale);
@@ -81,7 +82,7 @@ async function Article({ slug, locale }: { slug: string; locale: Locale }) {
   const { body, post } = result;
   const related = await listRelatedBlogPosts(post, locale);
   const origin = process.env.APP_ORIGIN ?? "http://localhost:3000";
-  const jsonLd = createBlogJsonLd({ origin, post, locale });
+  const jsonLd = createBlogJsonLd({ origin, post: stegaClean(post), locale });
 
   return (
     <BlogAnalyticsBoundary postId={post.id}>
