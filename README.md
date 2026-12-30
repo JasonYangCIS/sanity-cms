@@ -37,6 +37,15 @@ A headless snowboard storefront: content in Sanity, commerce in Shopify, rendere
 Shopify owns products, cart, checkout and customers. Sanity owns the blog, pages, audiences,
 and the extra sections on product and collection pages.
 
+## Publishing and scheduling
+
+**Publish** in the Studio puts a document live. Pages and posts publish one language at a
+time; category and author translations publish with their document.
+
+To schedule content, add the documents to a release under **Releases** and set its time.
+A release holds a full copy of each document and replaces the live one, so edits published
+after copying are overwritten unless you make them in the release too.
+
 ## Visual editing
 
 In the Studio, **Presentation** shows the site with drafts. Click any text to open its field.
@@ -48,6 +57,9 @@ create it in [Manage](https://www.sanity.io/manage) → project → API → Toke
 The hosted Studio previews https://sanity-cms-mauve.vercel.app and a local one previews
 http://localhost:3000; set `SANITY_STUDIO_PREVIEW_URL` to change that. Product details come
 from Shopify and are not editable here.
+
+Click-to-edit links go to the hosted Studio (`http://localhost:3333` in development). If the
+Studio moves, set `NEXT_PUBLIC_SANITY_STUDIO_URL` on the site.
 
 In preview, strings carry hidden characters that power the overlays. A new field that the
 code compares or puts in a URL must be listed in `web/src/sanity/lib/clean.ts`.
